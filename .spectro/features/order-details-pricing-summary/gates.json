@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "feature_id": "order-details-pricing-summary",
-  "execution_id": "gate-20261206T180209Z",
+  "execution_id": "gate-20261206T183218Z",
   "project_root": "C:\\Users\\cfalv\\source\\repos\\dotnet\\Craftsman",
-  "code_revision": "a5eb27576b346fa1f3057458e6aabd79ae4ef0d9",
+  "code_revision": "2935891ba3e3cfa2f53ea9ec6398fc40854c44bb",
   "config_hash": "sha256:b9a307e763df422657eaa0347cd6a0f308e455058d3d90ab1ba9dfb8ed2b7f77",
   "artifact_hashes": {
     "spec.md": "a336fe0b7851a2265ef4383a57f4d97cf2bf67ec01e79f488842a63d1354e3f9",
@@ -11,8 +11,8 @@
     "plan.md": "86c8e0f4708138f8f5df426c2f2dbcc4c7ce762691b0f4ca3e855a2c20b38bff",
     "tasks.md": "42d8608580d3e108064851bb4f9d19d0defa64c43bead4852c9485ed053bec5d"
   },
-  "started_at": "2026-12-06T18:02:09.6724228Z",
-  "duration_ms": 117953,
+  "started_at": "2026-12-06T18:32:18.624Z",
+  "duration_ms": 27871,
   "gates": [
     {
       "id": "GATE-001",
@@ -21,12 +21,12 @@
       "status": "passed",
       "command": "dotnet build --no-restore --warnaserror -v minimal",
       "exit_code": 0,
-      "duration_ms": 33376,
+      "duration_ms": 7070,
       "diagnostics": [],
       "evidence": [
-        ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T180209Z/evidence/01-build.log"
+        ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T183218Z/evidence/01-build.log"
       ],
-      "output_directory": ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T180209Z/build",
+      "output_directory": ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T183218Z/build",
       "output_files": [],
       "output_file_count": 0
     },
@@ -37,12 +37,12 @@
       "status": "passed",
       "command": "dotnet test --no-restore --no-build",
       "exit_code": 0,
-      "duration_ms": 16887,
+      "duration_ms": 11833,
       "diagnostics": [],
       "evidence": [
-        ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T180209Z/evidence/02-test.log"
+        ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T183218Z/evidence/02-test.log"
       ],
-      "output_directory": ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T180209Z/test",
+      "output_directory": ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T183218Z/test",
       "output_files": [],
       "output_file_count": 0
     },
@@ -53,12 +53,12 @@
       "status": "passed",
       "command": "dotnet list package --vulnerable",
       "exit_code": 0,
-      "duration_ms": 10504,
+      "duration_ms": 8044,
       "diagnostics": [],
       "evidence": [
-        ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T180209Z/evidence/03-security.log"
+        ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T183218Z/evidence/03-security.log"
       ],
-      "output_directory": ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T180209Z/security",
+      "output_directory": ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T183218Z/security",
       "output_files": [],
       "output_file_count": 0
     },
@@ -66,18 +66,20 @@
       "id": "GATE-004",
       "name": "coverage",
       "required": true,
-      "status": "passed",
+      "status": "failed",
       "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File \".spectro/tools/coverage-gate.ps1\" -Project \".\" -BaseBranch \"develop\" -MinLineCoverage 85 -MinBranchCoverage 60 -MinNewLineCoverage 90 -MinNewBranchCoverage 85",
-      "exit_code": 0,
-      "duration_ms": 49212,
-      "diagnostics": [],
-      "evidence": [
-        ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T180209Z/evidence/04-coverage.log"
+      "exit_code": 1,
+      "duration_ms": 854,
+      "diagnostics": [
+        "ERRO: Working tree possui altera��es tracked n�o commitadas. Commit antes de medir ou use -AllowDirtyTree (n�o recomendado).\r\nRESULTADO: false"
       ],
-      "output_directory": ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T180209Z/coverage",
+      "evidence": [
+        ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T183218Z/evidence/04-coverage.log"
+      ],
+      "output_directory": ".spectro/features/order-details-pricing-summary/outputs/gate-20261206T183218Z/coverage",
       "output_files": [],
       "output_file_count": 0
     }
   ],
-  "result": "passed"
+  "result": "failed"
 }
