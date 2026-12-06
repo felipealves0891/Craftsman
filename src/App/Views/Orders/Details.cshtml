@@ -20,7 +20,8 @@
             Craftsman.App.Presentation.EnumPresentation.Label(typeof(Craftsman.Domain.Production.Entities.ProductionTaskStatus), task.Status),
             task.CanStart,
             task.CanComplete,
-            task.CanCancel))
+            task.CanCancel,
+            task.ProductName))
         .ToArray();
     var shipments = Model.Shipments
         .Select(shipment => new OrderDetailsPage.ShipmentRow(

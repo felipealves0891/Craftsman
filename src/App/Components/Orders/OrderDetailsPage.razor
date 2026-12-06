@@ -297,8 +297,8 @@
                     @foreach (var task in ProductionTasks)
                     {
                         <tr>
-                            <td>@task.Id</td>
-                            <td>@task.ProductId</td>
+                            <td>@(task.Id.ToString()[..8])</td>
+                            <td>@(string.IsNullOrWhiteSpace(task.ProductName) ? task.ProductId.ToString() : task.ProductName)</td>
                             <td>@task.Quantity</td>
                             <td>@task.Status</td>
                             <td>
@@ -394,7 +394,8 @@
         string Status,
         bool CanStart = false,
         bool CanComplete = false,
-        bool CanCancel = false);
+        bool CanCancel = false,
+        string ProductName = "");
     [ExcludeFromCodeCoverage]
     public sealed record ShipmentRow(string? TrackingCode, string Status, string CreatedAt);
     [ExcludeFromCodeCoverage]

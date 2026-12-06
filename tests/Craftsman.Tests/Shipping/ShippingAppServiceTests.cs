@@ -1,12 +1,15 @@
 using Craftsman.App.Models;
 using Craftsman.App.Services;
 using Craftsman.Domain.Events;
+using Craftsman.Domain.ProductCatalog.Entities;
+using Craftsman.Domain.Production.Entities;
 using Craftsman.Domain.Repositories;
 using Craftsman.Domain.Sales.Entities;
 using Craftsman.Domain.Sales.ObjectValues;
 using Craftsman.Domain.Shipping.Entities;
 using Craftsman.Domain.Shipping.Services;
 using Craftsman.Infra.Persistence;
+using Craftsman.Infra.Persistence.Entities;
 using Craftsman.Infra.Repositories;
 using Microsoft.EntityFrameworkCore;
 
@@ -176,6 +179,38 @@ public sealed class ShippingAppServiceTests
         Assert.Equal(order.Id, detail?.Id);
         Assert.Single(detail!.Items);
         Assert.Null(await service.GetDetailAsync(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task Order_query_detail_includes_production_product_name_and_falls_back_to_product_id()
+    {
+        await using var dbContext = CreateDbContext();
+        var orderRepository = new OrderRepository(dbContext);
+        var order = new Order(
+            Guid.NewGuid(),
+            new OrderOrigin("Manual", "PED-DETAIL-PRODUCTION"),
+            [new OrderItem(Guid.NewGuid(), "ITEM-1", "Caneca", 1, new Money(30, "BRL"))]);
+        await orderRepository.AddAsync(order);
+
+        var productId = Guid.NewGuid();
+        var missingProductId = Guid.NewGuid();
+        var emptyNameProductId = Guid.NewGuid();
+        await new ProductRepository(dbContext).AddAsync(new Product(productId, "Caneca artesanal"));
+        dbContext.Products.Add(new ProductEntity { Id = emptyNameProductId, Name = string.Empty, Status = "Active" });
+        var taskRepository = new ProductionTaskRepository(dbContext);
+        var namedTask = new ProductionTask(Guid.NewGuid(), order.Id, order.Items.Single().Id, productId, 1);
+        var missingProductTask = new ProductionTask(Guid.NewGuid(), order.Id, order.Items.Single().Id, missingProductId, 1);
+        var emptyNameTask = new ProductionTask(Guid.NewGuid(), order.Id, order.Items.Single().Id, emptyNameProductId, 1);
+        await taskRepository.AddAsync(namedTask);
+        await taskRepository.AddAsync(missingProductTask);
+        await taskRepository.AddAsync(emptyNameTask);
+        await dbContext.SaveChangesAsync();
+
+        var detail = await CreateOrderQueryService(dbContext).GetDetailAsync(order.Id);
+
+        Assert.Equal("Caneca artesanal", Assert.Single(detail!.ProductionTasks, task => task.Id == namedTask.Id).ProductName);
+        Assert.Equal(missingProductId.ToString(), Assert.Single(detail.ProductionTasks, task => task.Id == missingProductTask.Id).ProductName);
+        Assert.Equal(emptyNameProductId.ToString(), Assert.Single(detail.ProductionTasks, task => task.Id == emptyNameTask.Id).ProductName);
     }
 
     [Fact]
