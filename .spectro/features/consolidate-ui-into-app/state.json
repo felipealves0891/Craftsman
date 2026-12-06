@@ -1,0 +1,31 @@
+﻿{
+    "schema_version":  "1.0",
+    "feature_id":  "consolidate-ui-into-app",
+    "current_phase":  "review",
+    "status":  "completed",
+    "phases":  {
+                   "gates":  {
+                                 "status":  "completed",
+                                 "execution_id":  "gate-20261206T164049Z",
+                                 "report":  ".spectro\\features\\consolidate-ui-into-app\\gates.json"
+                             }
+               },
+    "attempts":  {
+                     "environment-failure:GATE-004":  1
+                 },
+    "invalidated_executions":  "gate-20261206T163502Z",
+    "last_failure":  {
+                         "category":  "environment-failure",
+                         "stage":  "gates",
+                         "execution_id":  "gate-20261206T163502Z",
+                         "gate_ids":  [
+                                          "GATE-004"
+                                      ],
+                         "diagnostics":  [
+                                             "coverage: O termo \u0027pwsh\u0027 não é reconhecido como nome de cmdlet, função, arquivo de script ou programa operável. Verifique a grafia do nome ou, se um caminho tiver sido incluído, veja se o caminho está correto e tente novamente."
+                                         ],
+                         "detected_at":  "2026-12-06T16:36:25.3607141Z"
+                     },
+    "last_execution_id":  "gate-20261206T164049Z",
+    "updated_at":  "2026-12-06T16:42:07.5134549Z"
+}

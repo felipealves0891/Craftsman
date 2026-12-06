@@ -1,5 +1,5 @@
-using Craftsman.UI.Components.Production;
-using Craftsman.UI.Components.Shared;
+using Craftsman.Components.Production;
+using Craftsman.Components.Shared;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;

@@ -9,7 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Domains\Craftsman.Domains.csproj" />
     <ProjectReference Include="..\Infra\Craftsman.Infra.csproj" />
-    <ProjectReference Include="..\UI\Craftsman.UI.csproj" />
   </ItemGroup>
 
 </Project>

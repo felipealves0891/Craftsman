@@ -41,7 +41,7 @@ public sealed class DocsPageTests
     [Fact]
     public void Docs_page_explains_end_to_end_flow_and_required_links()
     {
-        var view = File.ReadAllText(ProjectPath("src", "UI", "Components", "Docs", "DocumentationPage.razor"));
+        var view = File.ReadAllText(ProjectPath("src", "App", "Components", "Docs", "DocumentationPage.razor"));
 
         Assert.Contains("Comece por aqui", view);
         Assert.Contains("Checklist inicial de operacao", view);
