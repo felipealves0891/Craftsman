@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "feature_id": "order-details-production-readable-identifiers",
+  "current_phase": "review",
+  "status": "completed",
+  "phases": {
+    "gates": {
+      "status": "completed",
+      "execution_id": "gate-20261206T232950Z",
+      "report": ".spectro/features/order-details-production-readable-identifiers/gates.json"
+    }
+  },
+  "attempts": {
+    "needs-human-review:GATE-004": 1
+  },
+  "invalidated_executions": [
+    "gate-20261206T231332Z"
+  ],
+  "last_failure": {
+    "category": "needs-human-review",
+    "stage": "waiting_input",
+    "execution_id": "gate-20261206T231332Z",
+    "gate_ids": [
+      "GATE-004"
+    ],
+    "diagnostics": [
+      "coverage: ERRO: Working tree possui altera��es tracked n�o commitadas. Commit antes de medir ou use -AllowDirtyTree (n�o recomendado).\r\nRESULTADO: false"
+    ],
+    "detected_at": "2026-12-06T23:14:14.063Z"
+  },
+  "last_execution_id": "gate-20261206T232950Z",
+  "updated_at": "2026-12-06T23:31:07.432Z"
+}
