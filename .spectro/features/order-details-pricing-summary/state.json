@@ -6,7 +6,7 @@
   "phases": {
     "gates": {
       "status": "completed",
-      "execution_id": "gate-20261206T183445Z",
+      "execution_id": "gate-20261206T184929Z",
       "report": ".spectro/features/order-details-pricing-summary/gates.json"
     }
   },
@@ -28,6 +28,6 @@
     ],
     "detected_at": "2026-12-06T18:33:02.783Z"
   },
-  "last_execution_id": "gate-20261206T183445Z",
-  "updated_at": "2026-12-06T18:36:31.127Z"
+  "last_execution_id": "gate-20261206T184929Z",
+  "updated_at": "2026-12-06T18:51:00.875Z"
 }
