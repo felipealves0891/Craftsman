@@ -10,7 +10,7 @@
             order.Id,
             order.Source,
             order.CustomerName ?? "-",
-            order.DiscountAmount > 0 ? order.DiscountAmount.ToString("C") : "Nao",
+            order.NetTotalAmount.ToString("C"),
             order.ShippingDate?.ToString("dd/MM/yyyy") ?? "-",
             Craftsman.App.Presentation.EnumPresentation.Label(typeof(Craftsman.Domain.Sales.Entities.OrderStatus), order.Status),
             order.Status.ToLowerInvariant(),

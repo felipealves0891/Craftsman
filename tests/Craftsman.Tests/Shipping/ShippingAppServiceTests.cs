@@ -179,6 +179,33 @@ public sealed class ShippingAppServiceTests
     }
 
     [Fact]
+    public async Task Order_query_list_calculates_net_total_from_items_and_discount()
+    {
+        await using var dbContext = CreateDbContext();
+        var orderRepository = new OrderRepository(dbContext);
+        var discountedOrder = new Order(
+            Guid.NewGuid(),
+            new OrderOrigin("Manual", "PED-NET-TOTAL-001"),
+            [
+                new OrderItem(Guid.NewGuid(), "ITEM-1", "Bolsa", 2, new Money(30, "BRL")),
+                new OrderItem(Guid.NewGuid(), "ITEM-2", "Caneca", 1, new Money(20, "BRL"))
+            ],
+            discount: new OrderDiscount("Desconto de teste", new Money(15, "BRL")));
+        var orderWithoutDiscount = new Order(
+            Guid.NewGuid(),
+            new OrderOrigin("Manual", "PED-NET-TOTAL-002"),
+            [new OrderItem(Guid.NewGuid(), "ITEM-3", "Camiseta", 3, new Money(12, "BRL"))]);
+        await orderRepository.AddAsync(discountedOrder);
+        await orderRepository.AddAsync(orderWithoutDiscount);
+        await dbContext.SaveChangesAsync();
+
+        var listedOrders = await CreateOrderQueryService(dbContext).ListAsync();
+
+        Assert.Equal(65m, Assert.Single(listedOrders, order => order.Id == discountedOrder.Id).NetTotalAmount);
+        Assert.Equal(36m, Assert.Single(listedOrders, order => order.Id == orderWithoutDiscount.Id).NetTotalAmount);
+    }
+
+    [Fact]
     public async Task Shipping_model_preserves_input_and_rejects_unavailable_order()
     {
         await using var dbContext = CreateDbContext();
