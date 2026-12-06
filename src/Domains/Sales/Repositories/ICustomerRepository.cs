@@ -13,4 +13,5 @@ public interface ICustomerRepository
     Task AddAsync(Customer customer, CancellationToken cancellationToken = default);
 
     Task UpdateAsync(Customer customer, CancellationToken cancellationToken = default);
+    Task UpdateAddressAsync(Guid id, string address, CancellationToken cancellationToken = default);
 }

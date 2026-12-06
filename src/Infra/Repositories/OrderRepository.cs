@@ -156,7 +156,7 @@ public sealed class OrderRepository : IOrderRepository
 
         var customer = entity.Customer is null
             ? null
-            : new Customer(entity.Customer.Id, entity.Customer.Name, entity.Customer.Phone, entity.Customer.Email, entity.Customer.CreatedAt);
+            : new Customer(entity.Customer.Id, entity.Customer.Name, entity.Customer.Phone, entity.Customer.Email, entity.Customer.CreatedAt, entity.Customer.Address);
         var discount = entity.DiscountAmount > 0
             ? new OrderDiscount(entity.DiscountDescription ?? string.Empty, new Money(entity.DiscountAmount, "BRL"))
             : null;

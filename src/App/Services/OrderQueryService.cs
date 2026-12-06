@@ -116,7 +116,8 @@ public sealed class OrderQueryService
                 .ToList()
                 .AsReadOnly(),
             shipments.Where(shipment => shipment.OrderId == order.Id).Select(ShippingAppService.ToViewModel).ToList().AsReadOnly(),
-            productionPreflight);
+            productionPreflight,
+            order.Customer?.Address);
     }
 
     private async Task<ProductionPreflightViewModel> BuildProductionPreflightAsync(

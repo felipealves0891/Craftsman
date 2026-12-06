@@ -143,6 +143,11 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRo
                 continue;
             }
 
+            if (entry.Entity is CustomerEntity && property.Metadata.Name == nameof(CustomerEntity.Address))
+            {
+                continue;
+            }
+
             values[property.Metadata.Name] = useOriginalValues ? property.OriginalValue : property.CurrentValue;
         }
 

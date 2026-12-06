@@ -11,6 +11,7 @@ public sealed class CustomerEntity : IPersistenceEntity<Guid>
     public string? Phone { get; set; }
 
     public string? Email { get; set; }
+    public string? Address { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
 
