@@ -159,7 +159,7 @@ public sealed class CatalogAndFinanceComponentTests
             [nameof(OrdersIndexPage.LastImport)] = new OrdersIndexPage.ImportSummary(2, 1, ["Pedido inválido"]),
             [nameof(OrdersIndexPage.Orders)] = new[]
             {
-                new OrdersIndexPage.OrderRow(orderId, "Manual", "Ana", "R$ 5", "20/06/2031",
+                new OrdersIndexPage.OrderRow(orderId, "Manual", "Ana", "R$ 50,00", "20/06/2031",
                     "Planejado", "planned", 2, "15/06/2031")
             }
         });
@@ -167,6 +167,9 @@ public sealed class CatalogAndFinanceComponentTests
         Assert.Contains("Importados", html);
         Assert.Contains("Pedido inv", html);
         Assert.Contains("Ana", html);
+        Assert.Contains("Valor total do pedido", html);
+        Assert.Contains("R$ 50,00", html);
+        Assert.DoesNotContain("<th>Desconto</th>", html);
         Assert.Contains("/Orders/Details/" + orderId, html);
         Assert.Contains("value=\"csrf-orders\"", html);
     }
