@@ -51,16 +51,28 @@ public sealed class CustomerRepository : ICustomerRepository
 
     public async Task UpdateAsync(Customer customer, CancellationToken cancellationToken = default)
     {
-        var entity = await dbContext.Customers.FirstOrDefaultAsync(existing => existing.Id == customer.Id, cancellationToken);
-        if (entity is null)
-        {
-            throw new InvalidOperationException($"Customer '{customer.Id}' was not found.");
-        }
+        var entity = await FindRequiredAsync(customer.Id, cancellationToken);
 
         entity.Name = customer.Name;
         entity.Phone = customer.Phone;
         entity.Email = customer.Email;
         cache?.RemoveByPrefix("sales:customers:");
+    }
+
+    public async Task UpdateAddressAsync(Guid id, string address, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(address);
+        var entity = await FindRequiredAsync(id, cancellationToken);
+        var property = dbContext.Entry(entity).Property(customer => customer.Address);
+        property.CurrentValue = address.Trim();
+        property.IsModified = true;
+        cache?.RemoveByPrefix("sales:customers:");
+    }
+
+    private async Task<CustomerEntity> FindRequiredAsync(Guid id, CancellationToken cancellationToken)
+    {
+        return await dbContext.Customers.FirstOrDefaultAsync(customer => customer.Id == id, cancellationToken)
+            ?? throw new InvalidOperationException($"Customer '{id}' was not found.");
     }
 
     private async Task<IReadOnlyCollection<Customer>> ListCoreAsync(CancellationToken cancellationToken)
@@ -75,7 +87,7 @@ public sealed class CustomerRepository : ICustomerRepository
 
     private static Customer ToModel(CustomerEntity entity)
     {
-        return new Customer(entity.Id, entity.Name, entity.Phone, entity.Email, entity.CreatedAt);
+        return new Customer(entity.Id, entity.Name, entity.Phone, entity.Email, entity.CreatedAt, entity.Address);
     }
 
     private static CustomerEntity ToEntity(Customer customer)
@@ -87,6 +99,7 @@ public sealed class CustomerRepository : ICustomerRepository
             NormalizedName = customer.NormalizedName,
             Phone = customer.Phone,
             Email = customer.Email,
+            Address = customer.Address,
             CreatedAt = customer.CreatedAt
         };
     }

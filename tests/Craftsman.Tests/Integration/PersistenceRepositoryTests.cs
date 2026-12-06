@@ -6,13 +6,119 @@ using Craftsman.Domain.Sales.ObjectValues;
 using Craftsman.Infra.Persistence;
 using Craftsman.Infra.Persistence.Entities;
 using Craftsman.Infra.Repositories;
+using Craftsman.Infra.Security;
+using Craftsman.Infra.Services;
 using Craftsman.Domain.Inventory.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Configuration;
 
 namespace Craftsman.Tests.Integration;
 
 public sealed class PersistenceRepositoryTests
 {
+    [Fact]
+    public void Customer_address_migration_adds_nullable_text_and_can_drop_it()
+    {
+        const string previous = "20261115200319_AddStockMovementOrderLink";
+        const string current = "20261206171518_AddCustomerAddress";
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql("Host=localhost;Database=craftsman_test").Options;
+        using var context = new AppDbContext(options);
+        var migrator = context.GetService<IMigrator>();
+
+        var upgrade = migrator.GenerateScript(previous, current);
+        var downgrade = migrator.GenerateScript(current, previous);
+
+        Assert.Contains("ALTER TABLE customers ADD address text;", upgrade);
+        Assert.Contains("ALTER TABLE customers DROP COLUMN address;", downgrade);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Customer_address_round_trips_without_leaking_into_audit_or_being_overwritten_by_contact_edits(bool useCache)
+    {
+        const string original = "Rua das Flores, 42";
+        const string updated = "Rua das Acácias, 18";
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        var customer = new Customer(Guid.NewGuid(), "Ana Maria", address: original);
+        var withoutAddress = new Customer(Guid.NewGuid(), "Outro Cliente");
+        using var memory = new MemoryCache(new MemoryCacheOptions());
+        var cache = useCache ? new MemoryApplicationCache(memory, new ConfigurationBuilder().Build()) : null;
+        await using var contactContext = new AppDbContext(options);
+        var contactRepository = new CustomerRepository(contactContext, cache);
+        Assert.Empty(await contactRepository.ListAsync());
+        await contactRepository.AddAsync(customer);
+        await contactRepository.AddAsync(withoutAddress);
+        await contactContext.SaveChangesAsync();
+        Assert.Equal(2, (await contactRepository.ListAsync()).Count);
+        contactContext.ChangeTracker.Clear();
+        var stale = Assert.IsType<Customer>(await contactRepository.GetByIdAsync(customer.Id));
+        Assert.Equal(original, stale.Address);
+        stale.UpdateContact("Ana Maria", "555-0100", null);
+        await contactRepository.UpdateAsync(stale);
+
+        await using (var addressContext = new AppDbContext(options))
+        {
+            var repository = new CustomerRepository(addressContext, cache);
+            Assert.Equal(original, (await repository.ListAsync()).Single(item => item.Id == customer.Id).Address);
+            await Assert.ThrowsAsync<ArgumentException>("address", () => repository.UpdateAddressAsync(customer.Id, "  "));
+            await repository.UpdateAddressAsync(customer.Id, updated);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => repository.UpdateAddressAsync(Guid.NewGuid(), updated));
+            await addressContext.SaveChangesAsync();
+        }
+
+        await contactContext.SaveChangesAsync();
+        await using var verificationContext = new AppDbContext(options);
+        var verificationRepository = new CustomerRepository(verificationContext, cache);
+        var loaded = Assert.IsType<Customer>(await verificationRepository.GetByNormalizedNameAsync(customer.NormalizedName));
+        Assert.Null(await verificationRepository.GetByNormalizedNameAsync("CLIENTE INEXISTENTE"));
+        Assert.Equal(customer.Id, loaded.Id);
+        Assert.Equal(updated, loaded.Address);
+        var listed = (await verificationRepository.ListAsync()).Single(item => item.Id == customer.Id);
+        Assert.Equal(updated, listed.Address);
+        Assert.Equal("555-0100", listed.Phone);
+        Assert.Equal("555-0100", loaded.Phone);
+        Assert.Null(Assert.IsType<Customer>(await verificationRepository.GetByIdAsync(withoutAddress.Id)).Address);
+        Assert.Equal(2, await verificationContext.Customers.CountAsync());
+
+        var audits = await verificationContext.AuditLogs
+            .Where(log => log.EntityName == nameof(CustomerEntity) && log.EntityId == customer.Id.ToString())
+            .ToListAsync();
+        Assert.Single(audits, log => log.Action == AuditAction.Created);
+        Assert.Equal(2, audits.Count(log => log.Action == AuditAction.Modified));
+        Assert.All(audits, log =>
+        {
+            var json = log.BeforeJson + log.AfterJson;
+            Assert.DoesNotContain(nameof(CustomerEntity.Address), json);
+            Assert.DoesNotContain(original, json);
+            Assert.DoesNotContain(updated, json);
+        });
+    }
+
+    [Fact]
+    public async Task Customer_deletion_audit_does_not_capture_the_previous_address()
+    {
+        await using var context = CreateDbContext();
+        var customer = new Customer(Guid.NewGuid(), "Ana Maria", address: "Rua das Flores, 42");
+        await new CustomerRepository(context).AddAsync(customer);
+        await context.SaveChangesAsync();
+
+        context.Customers.Remove(await context.Customers.SingleAsync());
+        await context.SaveChangesAsync();
+
+        var audit = await context.AuditLogs.SingleAsync(log => log.Action == AuditAction.Deleted);
+        Assert.Equal(customer.Id.ToString(), audit.EntityId);
+        Assert.DoesNotContain(nameof(CustomerEntity.Address), Assert.IsType<string>(audit.BeforeJson));
+        Assert.DoesNotContain(customer.Address!, audit.BeforeJson);
+        Assert.Null(audit.AfterJson);
+        Assert.Empty(await context.Customers.ToListAsync());
+    }
+
     [Fact]
     public async Task Order_repository_saves_and_loads_normalized_order_with_items_and_origin()
     {

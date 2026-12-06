@@ -1,0 +1,54 @@
+﻿{
+    "schema_version":  "1.0",
+    "feature_id":  "add-customer-address",
+    "current_phase":  "completed",
+    "status":  "waiting_input",
+    "phases":  {
+                   "clarify":  {
+                                   "status":  "completed"
+                               },
+                   "plan":  {
+                                "status":  "completed"
+                            },
+                   "implement":  {
+                                     "status":  "completed"
+                                 },
+                   "gates":  {
+                                 "status":  "completed",
+                                 "execution_id":  "gate-20261206T173041Z",
+                                 "report":  ".spectro\\features\\add-customer-address\\gates.json"
+                             },
+                   "review":  {
+                                  "status":  "completed",
+                                  "report":  ".spectro/features/add-customer-address/review.md",
+                                  "review_id":  "review-20261206"
+                              },
+                   "completed":  {
+                                     "status":  "waiting_input",
+                                     "reason":  "human_approval"
+                                 }
+               },
+    "attempts":  {
+                     "environment-failure:GATE-004":  1,
+                     "test-defect:GATE-002,GATE-003,GATE-004":  1
+                 },
+    "invalidated_executions":  "gate-20261206T172941Z",
+    "last_failure":  {
+                         "category":  "test-defect",
+                         "stage":  "implement",
+                         "execution_id":  "gate-20261206T172941Z",
+                         "gate_ids":  [
+                                          "GATE-002",
+                                          "GATE-003",
+                                          "GATE-004"
+                                      ],
+                         "diagnostics":  [
+                                             "test: Execu├º├úo de teste para C:\\Users\\cfalv\\AppData\\Local\\Temp\\craftsman-address-coverage-5111110303eb44ef843bf7b829f3207f\\tests\\Craftsman.Tests\\bin\\Debug\\net10.0\\Craftsman.Tests.dll (.NETCoreApp,Version=v10.0)\r\n1 arquivos de teste no total corresponderam ao padr├úo especificado.\r\ndotnet : [xUnit.net 00:00:04.02]     Craftsman.Tests.Integration.Controllers.OrdersAndProductionQueryTests.Order_detail\r\ns_shows_only_the_linked_customer_address_as_text(linked: True, address: \"Rua \u003cb\u003eFlores\u003c/b\u003e \u0026 42\") [FAIL]\r\nNo linha:1 caractere:1\r\n+ dotnet test --no-restore --no-build\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : NotSpecified: ([xUnit.net 00:0...\u003e \u0026 42\") [FAIL]:String) [], RemoteException\r\n    + FullyQualifiedErrorId : NativeCommandError\r\n \r\n  Com falha Craftsman.Tests.Integration.Controllers.OrdersAndProductionQueryTests.Order_details_shows_only_the_linked_customer_address_as_text(linked: True, address: \"Rua \u003cb\u003eFlores\u003c/b\u003e \u0026 42\") [254 ms]\r\n  Mensagem de erro:\r\n   Assert.Contains() Failure: Sub-string not found\r\nString:    \"\u003c!DOCTYPE html\u003e\\r\\n\u003chtml lang=\"pt-BR\"\u003e\\r\\n\\r\\n\u003c\"┬À┬À┬À\r\nNot found: \"TEST-ORDER-001\"\r\n  Rastreamento de pilha:\r\n     at Craftsman.Tests.Integration.Controllers.OrdersAndProductionQueryTests.Order_details_shows_only_the_linked_customer_address_as_text(Boolean linked, String address) in C:\\Users\\cfalv\\AppData\\Local\\Temp\\craftsman-address-coverage-5111110303eb44ef843bf7b829f3207f\\tests\\Craftsman.Tests\\Integration\\Controllers\\OrdersAndProductionQueryTests.cs:line 68\r\n   at Craftsman.Tests.Integration.Controllers.OrdersAndProductionQueryTests.Order_details_shows_only_the_linked_customer_address_as_text(Boolean linked, String address) in C:\\Users\\cfalv\\AppData\\Local\\Temp\\craftsman-address-coverage-5111110303eb44ef843bf7b829f3207f\\tests\\Craftsman.Tests\\Integration\\Controllers\\OrdersAndProductionQueryTests.cs:line 70\r\n--- End of stack trace from previous location ---\r\n\r\nCom falha! ÔÇô Com falha:     1, Aprovado:   446, Ignorado:     0, Total:   447, Dura├º├úo: 7 s - Craftsman.Tests.dll (net10.0)",
+                                             "security: Skipped because a previous required gate failed and fail-fast is enabled.",
+                                             "coverage: Skipped because a previous required gate failed and fail-fast is enabled."
+                                         ],
+                         "detected_at":  "2026-12-06T17:30:21.3886861Z"
+                     },
+    "last_execution_id":  "gate-20261206T173041Z",
+    "updated_at":  "2026-12-06T17:32:28.5579456Z"
+}

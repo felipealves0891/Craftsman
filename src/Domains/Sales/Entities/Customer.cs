@@ -13,6 +13,7 @@ public sealed class Customer
     public string? Phone { get; private set; }
 
     public string? Email { get; private set; }
+    public string? Address { get; }
 
     public DateTimeOffset CreatedAt { get; }
 
@@ -21,7 +22,8 @@ public sealed class Customer
         string name,
         string? phone = null,
         string? email = null,
-        DateTimeOffset? createdAt = null)
+        DateTimeOffset? createdAt = null,
+        string? address = null)
     {
         if (id == Guid.Empty)
         {
@@ -39,6 +41,7 @@ public sealed class Customer
         NormalizedName = normalizedName;
         Phone = NormalizeOptional(phone);
         Email = NormalizeOptional(email);
+        Address = NormalizeOptional(address);
         CreatedAt = createdAt ?? DateTimeOffset.UtcNow;
     }
 

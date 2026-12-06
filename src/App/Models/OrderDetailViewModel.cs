@@ -17,4 +17,5 @@ public sealed record OrderDetailViewModel(
     IReadOnlyCollection<OrderItemViewModel> Items,
     IReadOnlyCollection<ProductionTaskListItemViewModel> ProductionTasks,
     IReadOnlyCollection<ShipmentListItemViewModel> Shipments,
-    ProductionPreflightViewModel? ProductionPreflight = null);
+    ProductionPreflightViewModel? ProductionPreflight = null,
+    string? CustomerAddress = null);

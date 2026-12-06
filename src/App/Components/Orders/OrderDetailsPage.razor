@@ -213,6 +213,10 @@
         {
             <small>@CustomerPhone @CustomerEmail</small>
         }
+        @if (!string.IsNullOrEmpty(CustomerAddress))
+        {
+            <small>@CustomerAddress</small>
+        }
     </div>
     <div class="metric-card">
         <span>Desconto</span>
@@ -347,6 +351,7 @@
     [Parameter] public string? CustomerName { get; set; }
     [Parameter] public string? CustomerPhone { get; set; }
     [Parameter] public string? CustomerEmail { get; set; }
+    [Parameter] public string? CustomerAddress { get; set; }
     [Parameter] public string? DiscountDescription { get; set; }
     [Parameter] public decimal DiscountAmount { get; set; }
     [Parameter] public string Status { get; set; } = string.Empty;
