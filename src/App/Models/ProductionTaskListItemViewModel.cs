@@ -18,7 +18,8 @@ public sealed record ProductionTaskListItemViewModel(
     DateTimeOffset? CompletedAt,
     string OrderReference = "",
     string ItemDescription = "",
-    string ExternalOrderId = "")
+    string ExternalOrderId = "",
+    string ProductName = "")
 {
     public bool CanStart => Status == nameof(ProductionTaskStatus.Planned);
 
