@@ -1,12 +1,12 @@
 ﻿{
     "schema_version":  "1.0",
     "feature_id":  "orders-list-order-total",
-    "current_phase":  "gates",
-    "status":  "failed",
+    "current_phase":  "review",
+    "status":  "completed",
     "phases":  {
                    "gates":  {
-                                 "status":  "failed",
-                                 "execution_id":  "gate-20261206T192059Z",
+                                 "status":  "completed",
+                                 "execution_id":  "gate-20261206T193258Z",
                                  "report":  ".spectro\\features\\orders-list-order-total\\gates.json"
                              }
                },
@@ -17,6 +17,6 @@
 
                                },
     "last_failure":  null,
-    "last_execution_id":  "gate-20261206T192059Z",
-    "updated_at":  "2026-12-06T19:22:08.1914530Z"
+    "last_execution_id":  "gate-20261206T193258Z",
+    "updated_at":  "2026-12-06T19:35:28.2945178Z"
 }

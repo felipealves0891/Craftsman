@@ -1,18 +1,18 @@
 ﻿{
     "schema_version":  "1.0",
     "feature_id":  "orders-list-order-total",
-    "execution_id":  "gate-20261206T192059Z",
+    "execution_id":  "gate-20261206T193258Z",
     "project_root":  "C:\\Users\\cfalv\\source\\repos\\dotnet\\Craftsman",
-    "code_revision":  "b78a2ce82c60b4004cc6b9f567469ce1a65e8b8f",
+    "code_revision":  "3bbfbbe426f7f9bf82a92555d532fa3a9463557a",
     "config_hash":  "sha256:b9a307e763df422657eaa0347cd6a0f308e455058d3d90ab1ba9dfb8ed2b7f77",
     "artifact_hashes":  {
                             "spec.md":  "ba55f7ac53bceb4388f795e6d777557955cacbede02b21788a0881b69abe9bd3",
                             "clarifications.md":  "6d54b782030926cc643fecdde9f4d0ba05e0cbda8e7a89c6229b5e75bb80f5ef",
                             "plan.md":  "5cb8f63f16e49bf4ea7f5fe15f179cf1cd9a7fefc64ab74a879904d89554043c",
-                            "tasks.md":  "bf08966b49a91b4dadee989c4ad0688e7d36e21fe223528227945a2e6ca96805"
+                            "tasks.md":  "da09301c5f40295c8693bc40fc217b3396c273d80338aca1c8cb8b5ae76704c0"
                         },
-    "started_at":  "2026-12-06T19:21:00.0371349Z",
-    "duration_ms":  67980,
+    "started_at":  "2026-12-06T19:32:58.2258463Z",
+    "duration_ms":  149909,
     "gates":  [
                   {
                       "id":  "GATE-001",
@@ -21,14 +21,14 @@
                       "status":  "passed",
                       "command":  "dotnet build --no-restore --warnaserror -v minimal",
                       "exit_code":  0,
-                      "duration_ms":  19620,
+                      "duration_ms":  40060,
                       "diagnostics":  [
 
                                       ],
                       "evidence":  [
-                                       ".spectro/features/orders-list-order-total/outputs/gate-20261206T192059Z/evidence/01-build.log"
+                                       ".spectro/features/orders-list-order-total/outputs/gate-20261206T193258Z/evidence/01-build.log"
                                    ],
-                      "output_directory":  ".spectro/features/orders-list-order-total/outputs/gate-20261206T192059Z/build",
+                      "output_directory":  ".spectro/features/orders-list-order-total/outputs/gate-20261206T193258Z/build",
                       "output_files":  [
 
                                        ],
@@ -41,14 +41,14 @@
                       "status":  "passed",
                       "command":  "dotnet test --no-restore --no-build",
                       "exit_code":  0,
-                      "duration_ms":  18917,
+                      "duration_ms":  22337,
                       "diagnostics":  [
 
                                       ],
                       "evidence":  [
-                                       ".spectro/features/orders-list-order-total/outputs/gate-20261206T192059Z/evidence/02-test.log"
+                                       ".spectro/features/orders-list-order-total/outputs/gate-20261206T193258Z/evidence/02-test.log"
                                    ],
-                      "output_directory":  ".spectro/features/orders-list-order-total/outputs/gate-20261206T192059Z/test",
+                      "output_directory":  ".spectro/features/orders-list-order-total/outputs/gate-20261206T193258Z/test",
                       "output_files":  [
 
                                        ],
@@ -61,14 +61,14 @@
                       "status":  "passed",
                       "command":  "dotnet list package --vulnerable",
                       "exit_code":  0,
-                      "duration_ms":  14466,
+                      "duration_ms":  10001,
                       "diagnostics":  [
 
                                       ],
                       "evidence":  [
-                                       ".spectro/features/orders-list-order-total/outputs/gate-20261206T192059Z/evidence/03-security.log"
+                                       ".spectro/features/orders-list-order-total/outputs/gate-20261206T193258Z/evidence/03-security.log"
                                    ],
-                      "output_directory":  ".spectro/features/orders-list-order-total/outputs/gate-20261206T192059Z/security",
+                      "output_directory":  ".spectro/features/orders-list-order-total/outputs/gate-20261206T193258Z/security",
                       "output_files":  [
 
                                        ],
@@ -78,22 +78,22 @@
                       "id":  "GATE-004",
                       "name":  "coverage",
                       "required":  true,
-                      "status":  "failed",
+                      "status":  "passed",
                       "command":  "pwsh -NoProfile -ExecutionPolicy Bypass -File \".spectro/tools/coverage-gate.ps1\" -Project \".\" -BaseBranch \"develop\" -MinLineCoverage 85 -MinBranchCoverage 60 -MinNewLineCoverage 90 -MinNewBranchCoverage 85",
-                      "exit_code":  1,
-                      "duration_ms":  4322,
+                      "exit_code":  0,
+                      "duration_ms":  66998,
                       "diagnostics":  [
-                                          "ERRO: Working tree possui alterações tracked não commitadas. Commit antes de medir ou use -AllowDirtyTree (não recomendado).\r\nRESULTADO: false"
+
                                       ],
                       "evidence":  [
-                                       ".spectro/features/orders-list-order-total/outputs/gate-20261206T192059Z/evidence/04-coverage.log"
+                                       ".spectro/features/orders-list-order-total/outputs/gate-20261206T193258Z/evidence/04-coverage.log"
                                    ],
-                      "output_directory":  ".spectro/features/orders-list-order-total/outputs/gate-20261206T192059Z/coverage",
+                      "output_directory":  ".spectro/features/orders-list-order-total/outputs/gate-20261206T193258Z/coverage",
                       "output_files":  [
 
                                        ],
                       "output_file_count":  0
                   }
               ],
-    "result":  "failed"
+    "result":  "passed"
 }
