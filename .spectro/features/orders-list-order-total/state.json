@@ -1,0 +1,22 @@
+﻿{
+    "schema_version":  "1.0",
+    "feature_id":  "orders-list-order-total",
+    "current_phase":  "gates",
+    "status":  "failed",
+    "phases":  {
+                   "gates":  {
+                                 "status":  "failed",
+                                 "execution_id":  "gate-20261206T192059Z",
+                                 "report":  ".spectro\\features\\orders-list-order-total\\gates.json"
+                             }
+               },
+    "attempts":  {
+
+                 },
+    "invalidated_executions":  {
+
+                               },
+    "last_failure":  null,
+    "last_execution_id":  "gate-20261206T192059Z",
+    "updated_at":  "2026-12-06T19:22:08.1914530Z"
+}

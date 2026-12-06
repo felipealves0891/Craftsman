@@ -39,7 +39,7 @@ public sealed class OrderQueryService
             order.Origin.Source,
             order.Origin.ExternalOrderId,
             order.Customer?.Name,
-            order.Discount?.Amount.Amount ?? 0,
+            order.Items.Sum(item => item.Quantity * item.UnitPrice.Amount) - (order.Discount?.Amount.Amount ?? 0m),
             order.Status.ToString(),
             order.Items.Count,
             order.CreatedAt,

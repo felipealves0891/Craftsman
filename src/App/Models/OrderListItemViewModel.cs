@@ -7,7 +7,7 @@ public sealed record OrderListItemViewModel(
     string Source,
     string ExternalOrderId,
     string? CustomerName,
-    decimal DiscountAmount,
+    decimal NetTotalAmount,
     string Status,
     int ItemCount,
     DateTimeOffset CreatedAt,

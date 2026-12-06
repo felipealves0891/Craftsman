@@ -52,7 +52,7 @@
                 <tr>
                     <th>Origem</th>
                     <th>Cliente</th>
-                    <th>Desconto</th>
+                    <th>Valor total do pedido</th>
                     <th>Data de envio</th>
                     <th>Status</th>
                     <th>Itens</th>
@@ -79,7 +79,7 @@
                         <tr>
                             <td>@order.Source</td>
                             <td><strong>@order.CustomerName</strong></td>
-                            <td>@order.DiscountLabel</td>
+                            <td>@order.NetTotalLabel</td>
                             <td>@order.ShippingDate</td>
                             <td><span class="status-badge status-@order.StatusCss">@order.StatusLabel</span></td>
                             <td>@order.ItemCount</td>
@@ -108,7 +108,7 @@
         Guid Id,
         string Source,
         string CustomerName,
-        string DiscountLabel,
+        string NetTotalLabel,
         string ShippingDate,
         string StatusLabel,
         string StatusCss,
