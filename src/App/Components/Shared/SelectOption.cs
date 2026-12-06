@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace Craftsman.UI.Components.Shared;
+namespace Craftsman.Components.Shared;
 
 [ExcludeFromCodeCoverage]
 public sealed record SelectOption(string Value, string Text, bool Selected = false);

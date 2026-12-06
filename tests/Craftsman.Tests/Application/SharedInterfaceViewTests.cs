@@ -32,7 +32,7 @@ public sealed class SharedInterfaceViewTests
     [Fact]
     public void Home_dashboard_keeps_operational_shortcuts()
     {
-        var component = File.ReadAllText(ProjectPath("src", "UI", "Components", "Home", "HomeDashboard.razor"));
+        var component = File.ReadAllText(ProjectPath("src", "App", "Components", "Home", "HomeDashboard.razor"));
 
         Assert.Contains("Painel Craftsman", component);
         Assert.Contains("href=\"/ManualOrders/Create\"", component);
@@ -110,7 +110,7 @@ public sealed class SharedInterfaceViewTests
     public void Shipment_create_view_passes_model_state_errors_to_static_component()
     {
         var view = File.ReadAllText(ProjectPath("src", "App", "Views", "Shipments", "Create.cshtml"));
-        var component = File.ReadAllText(ProjectPath("src", "UI", "Components", "Shipments", "ShipmentCreatePage.razor"));
+        var component = File.ReadAllText(ProjectPath("src", "App", "Components", "Shipments", "ShipmentCreatePage.razor"));
 
         Assert.Contains("ViewData.ModelState", view);
         Assert.Contains("param-ValidationSummaryErrors", view);
@@ -126,7 +126,7 @@ public sealed class SharedInterfaceViewTests
     public void Manual_order_create_view_passes_model_state_errors_to_static_component()
     {
         var view = File.ReadAllText(ProjectPath("src", "App", "Views", "ManualOrders", "Create.cshtml"));
-        var component = File.ReadAllText(ProjectPath("src", "UI", "Components", "ManualOrders", "ManualOrderCreatePage.razor"));
+        var component = File.ReadAllText(ProjectPath("src", "App", "Components", "ManualOrders", "ManualOrderCreatePage.razor"));
         var controller = File.ReadAllText(ProjectPath("src", "App", "Controllers", "ManualOrdersController.cs"));
 
         Assert.Contains("ViewData.ModelState", view);
@@ -151,10 +151,10 @@ public sealed class SharedInterfaceViewTests
     public void Operational_post_pages_display_backend_errors_from_temp_data()
     {
         var productionView = File.ReadAllText(ProjectPath("src", "App", "Views", "Production", "_Calendar.cshtml"));
-        var productionComponent = File.ReadAllText(ProjectPath("src", "UI", "Components", "Production", "ProductionIndexPage.razor"));
+        var productionComponent = File.ReadAllText(ProjectPath("src", "App", "Components", "Production", "ProductionIndexPage.razor"));
         var productionController = File.ReadAllText(ProjectPath("src", "App", "Controllers", "ProductionController.cs"));
         var shipmentsView = File.ReadAllText(ProjectPath("src", "App", "Views", "Shipments", "Index.cshtml"));
-        var shipmentsComponent = File.ReadAllText(ProjectPath("src", "UI", "Components", "Shipments", "ShipmentsIndexPage.razor"));
+        var shipmentsComponent = File.ReadAllText(ProjectPath("src", "App", "Components", "Shipments", "ShipmentsIndexPage.razor"));
         var shipmentsController = File.ReadAllText(ProjectPath("src", "App", "Controllers", "ShipmentsController.cs"));
 
         Assert.Contains("TempData[\"Error\"]", productionController);
@@ -170,7 +170,7 @@ public sealed class SharedInterfaceViewTests
     [Fact]
     public void Manual_order_item_form_uses_observation_textarea_and_full_width_product_select()
     {
-        var component = File.ReadAllText(ProjectPath("src", "UI", "Components", "ManualOrders", "ManualOrderCreatePage.razor"));
+        var component = File.ReadAllText(ProjectPath("src", "App", "Components", "ManualOrders", "ManualOrderCreatePage.razor"));
         var styles = File.ReadAllText(ProjectPath("src", "App", "wwwroot", "css", "site.css"));
 
         Assert.DoesNotContain("Items[@i].ExternalItemId", component);
@@ -184,7 +184,7 @@ public sealed class SharedInterfaceViewTests
     [Fact]
     public void Finance_index_component_renders_kpi_cards_with_accessible_tooltips()
     {
-        var component = File.ReadAllText(ProjectPath("src", "UI", "Components", "Finance", "FinanceIndexPage.razor"));
+        var component = File.ReadAllText(ProjectPath("src", "App", "Components", "Finance", "FinanceIndexPage.razor"));
         var styles = File.ReadAllText(ProjectPath("src", "App", "wwwroot", "css", "site.css"));
 
         Assert.Contains("finance-kpi-grid", component);
@@ -200,7 +200,7 @@ public sealed class SharedInterfaceViewTests
     public void Finance_index_view_uses_abbreviated_order_code_and_date_only_calculation()
     {
         var view = File.ReadAllText(ProjectPath("src", "App", "Views", "Finance", "Index.cshtml"));
-        var component = File.ReadAllText(ProjectPath("src", "UI", "Components", "Finance", "FinanceIndexPage.razor"));
+        var component = File.ReadAllText(ProjectPath("src", "App", "Components", "Finance", "FinanceIndexPage.razor"));
 
         Assert.Contains("orderId[..8]", view);
         Assert.Contains("ToString(\"d\")", view);
@@ -212,7 +212,7 @@ public sealed class SharedInterfaceViewTests
     [Fact]
     public void Financial_details_component_renders_order_items_and_empty_state()
     {
-        var component = File.ReadAllText(ProjectPath("src", "UI", "Components", "Finance", "FinancialSettlementDetailsPage.razor"));
+        var component = File.ReadAllText(ProjectPath("src", "App", "Components", "Finance", "FinancialSettlementDetailsPage.razor"));
         var styles = File.ReadAllText(ProjectPath("src", "App", "wwwroot", "css", "site.css"));
 
         Assert.Contains("public sealed record OrderItemRow", component);
