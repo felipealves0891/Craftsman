@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "feature_id": "order-details-pricing-summary",
-  "current_phase": "waiting_input",
-  "status": "waiting_input",
+  "current_phase": "review",
+  "status": "completed",
   "phases": {
     "gates": {
-      "status": "failed",
-      "execution_id": "gate-20261206T183218Z",
+      "status": "completed",
+      "execution_id": "gate-20261206T183445Z",
       "report": ".spectro/features/order-details-pricing-summary/gates.json"
     }
   },
@@ -28,7 +28,6 @@
     ],
     "detected_at": "2026-12-06T18:33:02.783Z"
   },
-  "last_execution_id": "gate-20261206T183218Z",
-  "updated_at": "2026-12-06T18:33:02.784Z",
-  "invalidation_reason": "Recovery invalidated evidence for gate-20261206T183218Z."
+  "last_execution_id": "gate-20261206T183445Z",
+  "updated_at": "2026-12-06T18:36:31.127Z"
 }
