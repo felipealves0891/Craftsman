@@ -38,6 +38,21 @@ public sealed class ProductRepository : IProductRepository
         return await LoadProductsAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<Guid, string>> GetNamesByIdsAsync(
+        IReadOnlyCollection<Guid> ids,
+        CancellationToken cancellationToken = default)
+    {
+        if (ids.Count == 0)
+        {
+            return new Dictionary<Guid, string>();
+        }
+
+        return await dbContext.Products
+            .AsNoTracking()
+            .Where(product => ids.Contains(product.Id))
+            .ToDictionaryAsync(product => product.Id, product => product.Name, cancellationToken);
+    }
+
     private async Task<IReadOnlyCollection<Product>> LoadProductsAsync(CancellationToken cancellationToken)
     {
         var entities = await dbContext.Products

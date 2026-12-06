@@ -91,6 +91,9 @@ public sealed class OrderQueryService
         }
 
         var productionTasks = await productionTaskRepository.ListAsync(cancellationToken: cancellationToken);
+        var orderProductionTasks = productionTasks.Where(task => task.OrderId == order.Id).ToList();
+        var orderProductIds = orderProductionTasks.Select(task => task.ProductId).ToHashSet();
+        var productNames = await productRepository.GetNamesByIdsAsync(orderProductIds.ToArray(), cancellationToken);
         var shipments = await shipmentRepository.ListAsync(cancellationToken: cancellationToken);
 
         var productionPreflight = productionPreflightService is null
@@ -110,9 +113,15 @@ public sealed class OrderQueryService
             order.CreatedAt,
             order.ShippingDate,
             order.Items.Select(ToOrderItemViewModel).ToList().AsReadOnly(),
-            productionTasks
-                .Where(task => task.OrderId == order.Id)
-                .Select(task => ProductionScheduleService.ToViewModel(task))
+            orderProductionTasks
+                .Select(task =>
+                {
+                    var productName = productNames.GetValueOrDefault(task.ProductId);
+                    return ProductionScheduleService.ToViewModel(task) with
+                    {
+                        ProductName = string.IsNullOrWhiteSpace(productName) ? task.ProductId.ToString() : productName
+                    };
+                })
                 .ToList()
                 .AsReadOnly(),
             shipments.Where(shipment => shipment.OrderId == order.Id).Select(ShippingAppService.ToViewModel).ToList().AsReadOnly(),

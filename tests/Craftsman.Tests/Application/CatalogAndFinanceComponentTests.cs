@@ -458,6 +458,31 @@ public sealed class CatalogAndFinanceComponentTests
     }
 
     [Fact]
+    public async Task Order_details_shows_short_task_id_and_product_name_while_posting_full_task_id()
+    {
+        var taskId = Guid.Parse("48930a6b-b635-4c70-9b62-4f14f4b97a6c");
+        var fallbackProductId = Guid.Parse("3e4585d4-bf97-4183-a513-2104c932e9eb");
+        var html = await RenderAsync<OrderDetailsPage>(new Dictionary<string, object?>
+        {
+            [nameof(OrderDetailsPage.OrderId)] = Guid.NewGuid(),
+            [nameof(OrderDetailsPage.RequestVerificationToken)] = "csrf-readable-task",
+            [nameof(OrderDetailsPage.ProductionTasks)] = new[]
+            {
+                new OrderDetailsPage.ProductionTaskRow(taskId, Guid.NewGuid(), 2, "Planejada", true, false, false, "Caneca artesanal"),
+                new OrderDetailsPage.ProductionTaskRow(Guid.NewGuid(), fallbackProductId, 1, "Planejada", true, false, false, " ")
+            }
+        });
+
+        Assert.Contains(">48930a6b</td>", html);
+        Assert.Contains(">Caneca artesanal</td>", html);
+        Assert.Contains($">{fallbackProductId}</td>", html);
+        Assert.Contains($"name=\"id\" value=\"{taskId}\"", html);
+        Assert.Contains(">2</td>", html);
+        Assert.Contains("Planejada", html);
+        Assert.Contains("title=\"Iniciar\"", html);
+    }
+
+    [Fact]
     public async Task Settlement_details_renders_summary_and_empty_items_state()
     {
         var orderId = Guid.NewGuid();

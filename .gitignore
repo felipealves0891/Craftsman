@@ -492,3 +492,5 @@ $RECYCLE.BIN/
 
 .spectro/features/**/reviews/*
 .spectro/features/**/outputs/*
+
+docs/prints/*
