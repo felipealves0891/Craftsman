@@ -218,13 +218,22 @@
             <small>@CustomerAddress</small>
         }
     </div>
-    <div class="metric-card">
-        <span>Desconto</span>
-        <strong>@(DiscountAmount > 0 ? DiscountAmount.ToString("C") : "Sem desconto")</strong>
-        @if (DiscountAmount > 0 && !string.IsNullOrWhiteSpace(DiscountDescription))
-        {
-            <small>@DiscountDescription</small>
-        }
+    <div class="summary-card">
+        <span class="eyebrow">Resumo</span>
+        <dl>
+            <div>
+                <dt>Total estimado</dt>
+                <dd>@EstimatedTotal.ToString("C")</dd>
+            </div>
+            <div>
+                <dt>Desconto estimado</dt>
+                <dd>@DiscountAmount.ToString("C")</dd>
+            </div>
+            <div>
+                <dt>Total após o desconto</dt>
+                <dd>@NetEstimatedTotal.ToString("C")</dd>
+            </div>
+        </dl>
     </div>
 </div>
 
@@ -352,7 +361,6 @@
     [Parameter] public string? CustomerPhone { get; set; }
     [Parameter] public string? CustomerEmail { get; set; }
     [Parameter] public string? CustomerAddress { get; set; }
-    [Parameter] public string? DiscountDescription { get; set; }
     [Parameter] public decimal DiscountAmount { get; set; }
     [Parameter] public string Status { get; set; } = string.Empty;
     [Parameter] public string ShippingDate { get; set; } = "-";
@@ -367,6 +375,9 @@
     [Parameter] public IReadOnlyCollection<ShipmentRow> Shipments { get; set; } = [];
     [Parameter] public ProductionPreflightRow? ProductionPreflight { get; set; }
 
+    private decimal EstimatedTotal => Items.Sum(item => item.Quantity * item.UnitPrice);
+    private decimal NetEstimatedTotal => EstimatedTotal - DiscountAmount;
+
     private bool CanRevertProduction =>
         Status is "Pronto para producao" or "Em producao"
         && ProductionTasks.Count > 0
@@ -374,7 +385,7 @@
         && !Shipments.Any();
 
     [ExcludeFromCodeCoverage]
-    public sealed record OrderItemRow(string ExternalItemId, string Description, int Quantity, string ProductId);
+    public sealed record OrderItemRow(string ExternalItemId, string Description, int Quantity, decimal UnitPrice, string ProductId);
     [ExcludeFromCodeCoverage]
     public sealed record ProductionTaskRow(
         Guid Id,
