@@ -9,7 +9,6 @@ WORKDIR /src
 COPY ["src/App/Craftsman.csproj", "src/App/"]
 COPY ["src/Domains/Craftsman.Domains.csproj", "src/Domains/"]
 COPY ["src/Infra/Craftsman.Infra.csproj", "src/Infra/"]
-COPY ["src/UI/Craftsman.UI.csproj", "src/UI/"]
 RUN dotnet restore "src/App/Craftsman.csproj"
 COPY . .
 WORKDIR "/src/src/App"

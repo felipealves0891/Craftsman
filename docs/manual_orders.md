@@ -85,11 +85,11 @@ O componente permite:
 - itens;
 - desconto percentual ou monetário.
 
-O JavaScript calcula totais apenas para apresentação e ajusta índices dos itens (`src/UI/Components/ManualOrders/ManualOrderCreatePage.razor:244-347`). A validação efetiva ocorre no servidor.
+O JavaScript calcula totais apenas para apresentação e ajusta índices dos itens (`src/App/Components/ManualOrders/ManualOrderCreatePage.razor:244-347`). A validação efetiva ocorre no servidor.
 
 ### Observação importante
 
-O campo de produto interno possui `required`, embora a opção “Sem vínculo” exista (`src/UI/Components/ManualOrders/ManualOrderCreatePage.razor:144-152`). Porém o serviço aceita `ProductId = null` e cria o pedido mesmo sem produto interno (`src/App/Services/ManualOrderService.cs:448-460`).
+O campo de produto interno possui `required`, embora a opção “Sem vínculo” exista (`src/App/Components/ManualOrders/ManualOrderCreatePage.razor:144-152`). Porém o serviço aceita `ProductId = null` e cria o pedido mesmo sem produto interno (`src/App/Services/ManualOrderService.cs:448-460`).
 
 Isso indica uma divergência entre a validação HTML e o contrato do serviço:
 

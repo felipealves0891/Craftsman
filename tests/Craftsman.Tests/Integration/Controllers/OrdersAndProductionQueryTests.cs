@@ -1,12 +1,82 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Craftsman.Domain.Production.Entities;
+using Craftsman.Domain.Sales.Entities;
+using Craftsman.Infra.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace Craftsman.Tests.Integration.Controllers;
 
 public sealed class OrdersAndProductionQueryTests
 {
+    [Theory]
+    [InlineData(false, null)]
+    [InlineData(true, null)]
+    [InlineData(true, "Rua <b>Flores</b> & 42")]
+    public async Task Order_details_shows_only_the_linked_customer_address_as_text(bool linked, string? address)
+    {
+        await using var factory = new Integration.Http.TestWebApplicationFactory();
+        using var allowed = factory.CreateAuthenticatedClient("Consulta");
+        using var denied = factory.CreateAuthenticatedClient("SemPermissao");
+        var orderId = Integration.Http.TestDataFixture.OrderId;
+        await using (var db = factory.CreateDbContext())
+        {
+            await Integration.Http.TestDataFixture.SeedOrderAsync(db);
+            var customer = new Customer(
+                Guid.NewGuid(),
+                "Ana Maria",
+                phone: address is null ? null : "555-0100",
+                address: address ?? (linked ? null : "Rua de outro cliente"));
+            await new CustomerRepository(db).AddAsync(customer);
+            if (linked)
+            {
+                var order = await db.Orders.SingleAsync(order => order.Id == orderId);
+                order.CustomerId = customer.Id;
+                if (address is not null)
+                {
+                    order.DiscountDescription = "Cupom de teste";
+                    order.DiscountAmount = 5m;
+                }
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        using var response = await allowed.GetAsync($"/Orders/Details/{orderId}");
+        using var deniedResponse = await denied.GetAsync($"/Orders/Details/{orderId}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, deniedResponse.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        var customerBlock = html[html.IndexOf("<span>Cliente</span>", StringComparison.Ordinal)..];
+        customerBlock = customerBlock[..customerBlock.IndexOf("</div>", StringComparison.Ordinal)];
+
+        if (address is null)
+        {
+            Assert.DoesNotContain("<small>", customerBlock);
+        }
+        else
+        {
+            Assert.Contains("555-0100", customerBlock);
+            Assert.Contains($"<small>{WebUtility.HtmlEncode(address)}</small>", customerBlock);
+            Assert.Contains("Total estimado", html);
+            Assert.Contains("Desconto estimado", html);
+            Assert.Contains("Total após o desconto", html);
+            Assert.Contains("25,00", html);
+            Assert.Contains("5,00", html);
+            Assert.Contains("20,00", html);
+            Assert.DoesNotContain("Cupom de teste", html);
+            Assert.DoesNotContain(address, html);
+            Assert.DoesNotContain("Flores", await deniedResponse.Content.ReadAsStringAsync());
+
+            using var listResponse = await allowed.GetAsync("/Orders/Index");
+            Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
+            var listHtml = await listResponse.Content.ReadAsStringAsync();
+            Assert.Contains("test-source", listHtml);
+            Assert.Contains("Ana Maria", listHtml);
+            Assert.DoesNotContain("Flores", listHtml);
+        }
+    }
+
     [Fact]
     public async Task Anonymous_read_is_redirected_and_consulta_can_read_orders()
     {

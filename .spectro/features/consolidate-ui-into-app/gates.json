@@ -1,0 +1,99 @@
+﻿{
+    "schema_version":  "1.0",
+    "feature_id":  "consolidate-ui-into-app",
+    "execution_id":  "gate-20261206T164049Z",
+    "project_root":  "C:\\Users\\cfalv\\source\\repos\\dotnet\\Craftsman",
+    "code_revision":  "56e031bfc4c62ba881f59740f05e3e50fd31ddf8",
+    "config_hash":  "sha256:b9a307e763df422657eaa0347cd6a0f308e455058d3d90ab1ba9dfb8ed2b7f77",
+    "artifact_hashes":  {
+                            "spec.md":  "a960052e901d12dd58aa113dcb1091293ed8d9d595fc365aada1bdbdf7fdc906",
+                            "clarifications.md":  "ccacf389038c34b444e4ba160ec035d7448dc3a23ab845daa836fe6ec58f1060",
+                            "plan.md":  "299e74b40461f0b6b2ca86f52c94995f7fc4970724b6b545e24245e711d52162",
+                            "tasks.md":  "b51e1fff8414ee9fa475ea37e7ac2491716fc1dd8b09c1488f62411a48e858fa"
+                        },
+    "started_at":  "2026-12-06T16:40:49.1795050Z",
+    "duration_ms":  78208,
+    "gates":  [
+                  {
+                      "id":  "GATE-001",
+                      "name":  "build",
+                      "required":  true,
+                      "status":  "passed",
+                      "command":  "dotnet build --no-restore --warnaserror -v minimal",
+                      "exit_code":  0,
+                      "duration_ms":  7074,
+                      "diagnostics":  [
+
+                                      ],
+                      "evidence":  [
+                                       ".spectro/features/consolidate-ui-into-app/outputs/gate-20261206T164049Z/evidence/01-build.log"
+                                   ],
+                      "output_directory":  ".spectro/features/consolidate-ui-into-app/outputs/gate-20261206T164049Z/build",
+                      "output_files":  [
+
+                                       ],
+                      "output_file_count":  0
+                  },
+                  {
+                      "id":  "GATE-002",
+                      "name":  "test",
+                      "required":  true,
+                      "status":  "passed",
+                      "command":  "dotnet test --no-restore --no-build",
+                      "exit_code":  0,
+                      "duration_ms":  12819,
+                      "diagnostics":  [
+
+                                      ],
+                      "evidence":  [
+                                       ".spectro/features/consolidate-ui-into-app/outputs/gate-20261206T164049Z/evidence/02-test.log"
+                                   ],
+                      "output_directory":  ".spectro/features/consolidate-ui-into-app/outputs/gate-20261206T164049Z/test",
+                      "output_files":  [
+
+                                       ],
+                      "output_file_count":  0
+                  },
+                  {
+                      "id":  "GATE-003",
+                      "name":  "security",
+                      "required":  true,
+                      "status":  "passed",
+                      "command":  "dotnet list package --vulnerable",
+                      "exit_code":  0,
+                      "duration_ms":  7363,
+                      "diagnostics":  [
+
+                                      ],
+                      "evidence":  [
+                                       ".spectro/features/consolidate-ui-into-app/outputs/gate-20261206T164049Z/evidence/03-security.log"
+                                   ],
+                      "output_directory":  ".spectro/features/consolidate-ui-into-app/outputs/gate-20261206T164049Z/security",
+                      "output_files":  [
+
+                                       ],
+                      "output_file_count":  0
+                  },
+                  {
+                      "id":  "GATE-004",
+                      "name":  "coverage",
+                      "required":  true,
+                      "status":  "passed",
+                      "command":  "pwsh -NoProfile -ExecutionPolicy Bypass -File \".spectro/tools/coverage-gate.ps1\" -Project \".\" -BaseBranch \"develop\" -MinLineCoverage 85 -MinBranchCoverage 60 -MinNewLineCoverage 90 -MinNewBranchCoverage 85",
+                      "exit_code":  0,
+                      "duration_ms":  44309,
+                      "diagnostics":  [
+
+                                      ],
+                      "evidence":  [
+                                       ".spectro/features/consolidate-ui-into-app/outputs/gate-20261206T164049Z/evidence/04-coverage.log"
+                                   ],
+                      "output_directory":  ".spectro/features/consolidate-ui-into-app/outputs/gate-20261206T164049Z/coverage",
+                      "output_files":  [
+
+                                       ],
+                      "output_file_count":  0
+                  }
+              ],
+    "result":  "passed"
+}

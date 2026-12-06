@@ -1,11 +1,12 @@
-using Craftsman.UI.Components.Finance;
-using Craftsman.UI.Components.Inventory;
-using Craftsman.UI.Components.ManualOrders;
-using Craftsman.UI.Components.Orders;
-using Craftsman.UI.Components.Products;
-using Craftsman.UI.Components.Shared;
-using Craftsman.UI.Components.Shipments;
-using Craftsman.UI.Components.Users;
+using System.Globalization;
+using Craftsman.Components.Finance;
+using Craftsman.Components.Inventory;
+using Craftsman.Components.ManualOrders;
+using Craftsman.Components.Orders;
+using Craftsman.Components.Products;
+using Craftsman.Components.Shared;
+using Craftsman.Components.Shipments;
+using Craftsman.Components.Users;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
@@ -238,9 +239,10 @@ public sealed class CatalogAndFinanceComponentTests
     }
 
     [Fact]
-    public async Task Order_details_renders_customer_discount_alerts_and_related_records()
+    public async Task Order_details_renders_customer_pricing_summary_alerts_and_related_records()
     {
         var orderId = Guid.NewGuid();
+        var currencyCulture = CultureInfo.GetCultureInfo("pt-BR");
         var html = await RenderAsync<OrderDetailsPage>(new Dictionary<string, object?>
         {
             [nameof(OrderDetailsPage.OrderId)] = orderId,
@@ -250,7 +252,6 @@ public sealed class CatalogAndFinanceComponentTests
             [nameof(OrderDetailsPage.CustomerPhone)] = "11999990000",
             [nameof(OrderDetailsPage.CustomerEmail)] = "ana@example.test",
             [nameof(OrderDetailsPage.DiscountAmount)] = 5m,
-            [nameof(OrderDetailsPage.DiscountDescription)] = "Cupom",
             [nameof(OrderDetailsPage.Status)] = "Normalizado",
             [nameof(OrderDetailsPage.ShippingDate)] = "20/06/2031",
             [nameof(OrderDetailsPage.SuccessMessage)] = "Salvo",
@@ -261,7 +262,8 @@ public sealed class CatalogAndFinanceComponentTests
             [nameof(OrderDetailsPage.RequestVerificationToken)] = "csrf-order-details",
             [nameof(OrderDetailsPage.Items)] = new[]
             {
-                new OrderDetailsPage.OrderItemRow("SKU-1", "Caneca", 2, "R$ 20,00")
+                new OrderDetailsPage.OrderItemRow("SKU-1", "Caneca", 2, 20m, "Sem vinculo"),
+                new OrderDetailsPage.OrderItemRow("SKU-2", "Prato", 1, 10m, "Sem vinculo")
             },
             [nameof(OrderDetailsPage.ProductionTasks)] = new[]
             {
@@ -271,12 +273,18 @@ public sealed class CatalogAndFinanceComponentTests
             {
                 new OrderDetailsPage.ShipmentRow("AB-123", "Postado", "15/06/2031")
             }
-        });
+        }, currencyCulture);
 
         Assert.Contains("MAN-42", html);
         Assert.Contains("Ana", html);
         Assert.Contains("ana@example.test", html);
-        Assert.Contains("Cupom", html);
+        Assert.Contains("Total estimado", html);
+        Assert.Contains("Desconto estimado", html);
+        Assert.Contains("Total após o desconto", html);
+        Assert.Contains(50m.ToString("C", currencyCulture), html);
+        Assert.Contains(5m.ToString("C", currencyCulture), html);
+        Assert.Contains(45m.ToString("C", currencyCulture), html);
+        Assert.DoesNotContain(">Desconto</span>", html);
         Assert.Contains("Salvo", html);
         Assert.Contains("Erro exibido", html);
         Assert.Contains("Estoque baixo", html);
@@ -295,6 +303,7 @@ public sealed class CatalogAndFinanceComponentTests
     public async Task Order_details_shows_defaults_and_production_action_when_related_data_is_empty()
     {
         var orderId = Guid.NewGuid();
+        var currencyCulture = CultureInfo.GetCultureInfo("pt-BR");
         var html = await RenderAsync<OrderDetailsPage>(new Dictionary<string, object?>
         {
             [nameof(OrderDetailsPage.OrderId)] = orderId,
@@ -310,10 +319,12 @@ public sealed class CatalogAndFinanceComponentTests
                 null,
                 Array.Empty<OrderDetailsPage.ProductionPreflightProductRow>(),
                 Array.Empty<OrderDetailsPage.ProductionPreflightMaterialRow>())
-        });
+        }, currencyCulture);
 
         Assert.Contains("Sem cliente", html);
-        Assert.Contains("Sem desconto", html);
+        Assert.Contains("Desconto estimado", html);
+        Assert.Contains(0m.ToString("C", currencyCulture), html);
+        Assert.DoesNotContain("Sem desconto", html);
         Assert.DoesNotContain("SKU-", html);
         Assert.Contains("production-preflight-modal", html);
         Assert.Contains("/Orders/SendToProduction/" + orderId, html);
@@ -322,6 +333,24 @@ public sealed class CatalogAndFinanceComponentTests
         Assert.DoesNotContain("class=\"alert alert-success\"", html);
         Assert.DoesNotContain("class=\"alert alert-danger\"", html);
         Assert.DoesNotContain("class=\"alert alert-warning\"", html);
+    }
+
+    [Fact]
+    public async Task Order_details_pricing_summary_allows_negative_total_after_discount()
+    {
+        var currencyCulture = CultureInfo.GetCultureInfo("pt-BR");
+        var html = await RenderAsync<OrderDetailsPage>(new Dictionary<string, object?>
+        {
+            [nameof(OrderDetailsPage.DiscountAmount)] = 15m,
+            [nameof(OrderDetailsPage.Items)] = new[]
+            {
+                new OrderDetailsPage.OrderItemRow("SKU-1", "Caneca", 1, 10m, "Sem vinculo")
+            }
+        }, currencyCulture);
+
+        Assert.Contains(10m.ToString("C", currencyCulture), html);
+        Assert.Contains(15m.ToString("C", currencyCulture), html);
+        Assert.Contains((-5m).ToString("C", currencyCulture), html);
     }
 
     [Fact]
@@ -604,7 +633,9 @@ public sealed class CatalogAndFinanceComponentTests
         Assert.Contains("csrf-link", html);
     }
 
-    private static async Task<string> RenderAsync<TComponent>(IDictionary<string, object?> parameters)
+    private static async Task<string> RenderAsync<TComponent>(
+        IDictionary<string, object?> parameters,
+        CultureInfo? culture = null)
         where TComponent : IComponent
     {
         var services = new ServiceCollection();
@@ -615,8 +646,24 @@ public sealed class CatalogAndFinanceComponentTests
 
         return await renderer.Dispatcher.InvokeAsync(async () =>
         {
-            var root = await renderer.RenderComponentAsync<TComponent>(ParameterView.FromDictionary(parameters));
-            return root.ToHtmlString();
+            var originalCulture = CultureInfo.CurrentCulture;
+            var originalUiCulture = CultureInfo.CurrentUICulture;
+            try
+            {
+                if (culture is not null)
+                {
+                    CultureInfo.CurrentCulture = culture;
+                    CultureInfo.CurrentUICulture = culture;
+                }
+
+                var root = await renderer.RenderComponentAsync<TComponent>(ParameterView.FromDictionary(parameters));
+                return root.ToHtmlString();
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+                CultureInfo.CurrentUICulture = originalUiCulture;
+            }
         });
     }
 }
