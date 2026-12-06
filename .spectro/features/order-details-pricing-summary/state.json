@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "feature_id": "order-details-pricing-summary",
+  "current_phase": "review",
+  "status": "completed",
+  "phases": {
+    "gates": {
+      "status": "completed",
+      "execution_id": "gate-20261206T180209Z",
+      "report": ".spectro\\features\\order-details-pricing-summary\\gates.json"
+    }
+  },
+  "attempts": {},
+  "invalidated_executions": null,
+  "last_failure": null,
+  "last_execution_id": "gate-20261206T180209Z",
+  "updated_at": "2026-12-06T18:04:07.6553592Z"
+}
