@@ -20,7 +20,8 @@
                              },
                    "review":  {
                                   "status":  "completed",
-                                  "report":  ".spectro/features/add-customer-address/verification.md"
+                                  "report":  ".spectro/features/add-customer-address/review.md",
+                                  "review_id":  "review-20261206"
                               },
                    "completed":  {
                                      "status":  "waiting_input",
