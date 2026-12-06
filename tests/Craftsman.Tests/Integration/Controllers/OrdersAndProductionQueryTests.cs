@@ -58,7 +58,13 @@ public sealed class OrdersAndProductionQueryTests
         {
             Assert.Contains("555-0100", customerBlock);
             Assert.Contains($"<small>{WebUtility.HtmlEncode(address)}</small>", customerBlock);
-            Assert.Contains("Cupom de teste", html);
+            Assert.Contains("Total estimado", html);
+            Assert.Contains("Desconto estimado", html);
+            Assert.Contains("Total após o desconto", html);
+            Assert.Contains("25,00", html);
+            Assert.Contains("5,00", html);
+            Assert.Contains("20,00", html);
+            Assert.DoesNotContain("Cupom de teste", html);
             Assert.DoesNotContain(address, html);
             Assert.DoesNotContain("Flores", await deniedResponse.Content.ReadAsStringAsync());
 
