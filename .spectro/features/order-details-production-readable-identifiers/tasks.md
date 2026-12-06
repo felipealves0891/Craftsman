@@ -14,7 +14,7 @@
 - Alterar somente a consulta/modelo de apresentação, componente e testes correspondentes.
 - Não modificar esquema, dados persistidos, identificadores de domínio, regras de produção ou ações disponíveis.
 - Não relaxar a validação de nome obrigatório em `Product`; a leitura focada trata o texto persistido vazio apenas para apresentação.
-- Gates obrigatórios foram executados; consultar evidências abaixo. Cobertura de código novo permanece não medida até a comparação ser executada sobre alterações commitadas.
+- Gates obrigatórios passaram sobre a revisão commitada; consultar o relatório Spectro e as evidências associados.
 
 ## Progresso
 
@@ -27,4 +27,8 @@
 - Testes direcionados após a remediação: 20 passaram.
 - Suíte completa `dotnet test Craftsman.slnx --no-restore --no-build`: 451 passaram.
 - `dotnet list package --vulnerable`: nenhum pacote vulnerável reportado nos quatro projetos.
-- Gate de cobertura: resultado geral `true`; linha 90,79% (mínimo 85%) e branch 75,20% (mínimo 60%). Cobertura de código novo ficou `N/A`, pois o script compara alterações commitadas e o feature permanece no working tree.
+- Runner Spectro `gate-20261206T232448Z`: resultado `passed` nos quatro gates obrigatórios (build, test, security, coverage).
+- Cobertura: linha 90,79% (mínimo 85%), branch 75,20% (mínimo 60%), linhas novas 100,00% (mínimo 90%) e branches novas 100,00% (mínimo 85%).
+- Relatório: `.spectro/features/order-details-production-readable-identifiers/gates.json`; evidências: `.spectro/features/order-details-production-readable-identifiers/outputs/gate-20261206T232448Z/evidence/`.
+
+
