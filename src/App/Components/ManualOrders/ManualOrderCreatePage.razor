@@ -108,6 +108,10 @@
                         <label for="CustomerEmail" class="form-label">Email</label>
                         <input id="CustomerEmail" name="CustomerEmail" type="email" class="form-control" value="@CustomerEmail" data-customer-contact />
                     </div>
+                    <div class="col-md-12 form-group">
+                        <label for="CustomerAddress" class="form-label">Endereço</label>
+                        <input id="CustomerAddress" name="CustomerAddress" class="form-control" value="@CustomerAddress" autocomplete="street-address" />
+                    </div>
                 </div>
             </section>
 
@@ -363,6 +367,7 @@
     [Parameter] public string? CustomerName { get; set; }
     [Parameter] public string? CustomerPhone { get; set; }
     [Parameter] public string? CustomerEmail { get; set; }
+    [Parameter] public string? CustomerAddress { get; set; }
     [Parameter] public string? DiscountDescription { get; set; }
     [Parameter] public string DiscountValue { get; set; } = "0,00";
     [Parameter] public bool DiscountIsPercent { get; set; }
