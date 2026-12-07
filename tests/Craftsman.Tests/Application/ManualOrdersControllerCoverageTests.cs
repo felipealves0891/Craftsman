@@ -14,6 +14,7 @@ using Craftsman.Infra.Repositories;
 using Craftsman.Infra.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -105,6 +106,79 @@ public sealed class ManualOrdersControllerCoverageTests
         Assert.IsType<NotFoundResult>(await controller.LinkItems(Guid.NewGuid(), CancellationToken.None));
         var linkRedirect = Assert.IsType<RedirectToActionResult>(await controller.LinkItem(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None));
         Assert.Equal(nameof(ManualOrdersController.LinkItems), linkRedirect.ActionName);
+    }
+
+    [Fact]
+    public async Task Manual_order_address_requires_name_and_is_preserved_in_invalid_create_and_edit_forms()
+    {
+        await using var dbContext = CreateDbContext();
+        await new OrderSourceCatalogRepository(dbContext).AddAsync(new OrderSource(Guid.NewGuid(), "Manual"));
+        var customer = new Customer(Guid.NewGuid(), "Ana", address: "Rua atual, 10");
+        await new CustomerRepository(dbContext).AddAsync(customer);
+        var order = new Order(
+            Guid.NewGuid(),
+            new OrderOrigin("Manual", "CTRL-ADDRESS-001"),
+            [new OrderItem(Guid.NewGuid(), "ITEM-1", "Item", 1, new Money(10, "BRL"))],
+            customer: customer);
+        await new OrderRepository(dbContext).AddAsync(order);
+        await dbContext.SaveChangesAsync();
+        var controller = CreateController(dbContext);
+        var submittedAddress = "Rua submetida, <2>";
+        var input = new ManualOrderInputModel
+        {
+            Source = "Manual",
+            Reference = "CTRL-ADDRESS-001",
+            ShippingDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10),
+            CustomerAddress = submittedAddress,
+            Items = [new ManualOrderItemInputModel { Description = "Item", Quantity = 1, UnitPriceAmount = 10 }]
+        };
+
+        var createResult = Assert.IsType<ViewResult>(await controller.Create(input, CancellationToken.None));
+        Assert.Same(input, createResult.Model);
+        Assert.Equal(submittedAddress, Assert.IsType<ManualOrderInputModel>(createResult.Model).CustomerAddress);
+        Assert.Contains(controller.ModelState[nameof(input.CustomerName)]!.Errors, error => error.ErrorMessage.Contains("nome do cliente", StringComparison.OrdinalIgnoreCase));
+
+        controller.ModelState.Clear();
+        var editResult = Assert.IsType<ViewResult>(await controller.Edit(order.Id, input, CancellationToken.None));
+        Assert.Equal("Create", editResult.ViewName);
+        Assert.Same(input, editResult.Model);
+        Assert.Equal(submittedAddress, Assert.IsType<ManualOrderInputModel>(editResult.Model).CustomerAddress);
+        Assert.Contains(controller.ModelState[nameof(input.CustomerName)]!.Errors, error => error.ErrorMessage.Contains("nome do cliente", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal("Rua atual, 10", (await new CustomerRepository(dbContext).GetByIdAsync(customer.Id))?.Address);
+    }
+
+    [Fact]
+    public async Task Manual_order_create_log_excludes_submitted_address_and_model_state_values()
+    {
+        await using var dbContext = CreateDbContext();
+        await new OrderSourceCatalogRepository(dbContext).AddAsync(new OrderSource(Guid.NewGuid(), "Manual"));
+        await dbContext.SaveChangesAsync();
+        var controller = CreateController(dbContext);
+        var submittedAddress = "PRIVATE-ADDRESS-LOG-CHECK-92831";
+        controller.HttpContext.Request.QueryString = new QueryString($"?CustomerAddress={submittedAddress}");
+        controller.ModelState.SetModelValue(nameof(ManualOrderInputModel.CustomerAddress), new ValueProviderResult(submittedAddress));
+        var originalOutput = Console.Out;
+        using var capturedOutput = new StringWriter();
+        Console.SetOut(capturedOutput);
+
+        try
+        {
+            await controller.Create(new ManualOrderInputModel
+            {
+                Source = "Manual",
+                CustomerAddress = submittedAddress
+            }, CancellationToken.None);
+        }
+        finally
+        {
+            Console.SetOut(originalOutput);
+        }
+
+        var log = capturedOutput.ToString();
+        Assert.DoesNotContain(submittedAddress, log, StringComparison.Ordinal);
+        Assert.Contains("ManualOrder.Create", log, StringComparison.Ordinal);
+        Assert.Contains(nameof(ManualOrderInputModel.CustomerName), log, StringComparison.Ordinal);
+        Assert.Contains("ModelState.IsValid", log, StringComparison.Ordinal);
     }
 
     private static ManualOrdersController CreateController(AppDbContext dbContext, IUnitOfWork? unitOfWorkOverride = null)

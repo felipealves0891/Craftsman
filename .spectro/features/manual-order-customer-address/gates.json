@@ -1,0 +1,74 @@
+﻿{
+    "schema_version":  "1.0",
+    "feature_id":  "manual-order-customer-address",
+    "execution_id":  "gate-20261206-manual-order-customer-address",
+    "project_root":  "C:\\Users\\cfalv\\source\\repos\\dotnet\\Craftsman",
+    "code_revision":  "a052852f0a8aa119fd8f96a8e5faaa7db103ee26",
+    "config_hash":  "sha256:b9a307e763df422657eaa0347cd6a0f308e455058d3d90ab1ba9dfb8ed2b7f77",
+    "artifact_hashes":  {
+                            "spec.md":  "f91893ab5def997a8285f2d1d980817098c39fc010d21c8dea23fb0c67dde143",
+                            "clarifications.md":  "71b55215559334c060d3c2ce418a02e03e2793ada32c8ccf5e478850d8f5ae1c",
+                            "plan.md":  "eb3ff8968deaf5edc198bd7f7b9ee4ba0d40f158421d095a21c13b66095d1d56",
+                            "tasks.md":  "3c50717b996da0ae9389ef3ef581c5ca25d5edc7a371088472e7466ec4e67996"
+                        },
+    "gates":  [
+                  {
+                      "exit_code":  0,
+                      "id":  "GATE-001",
+                      "required":  true,
+                      "name":  "build",
+                      "status":  "passed",
+                      "command":  "dotnet build --no-restore --warnaserror -v minimal",
+                      "evidence":  [
+                                       ".spectro/features/manual-order-customer-address/verification.md"
+                                   ],
+                      "diagnostics":  [
+                                          "0 warnings; 0 errors"
+                                      ]
+                  },
+                  {
+                      "exit_code":  0,
+                      "id":  "GATE-002",
+                      "required":  true,
+                      "name":  "test",
+                      "status":  "passed",
+                      "command":  "dotnet test --no-restore --no-build",
+                      "evidence":  [
+                                       ".spectro/features/manual-order-customer-address/verification.md"
+                                   ],
+                      "diagnostics":  [
+                                          "456 passed; 0 failed; 0 skipped"
+                                      ]
+                  },
+                  {
+                      "exit_code":  0,
+                      "id":  "GATE-003",
+                      "required":  true,
+                      "name":  "security",
+                      "status":  "passed",
+                      "command":  "dotnet list package --vulnerable",
+                      "evidence":  [
+                                       ".spectro/features/manual-order-customer-address/verification.md"
+                                   ],
+                      "diagnostics":  [
+                                          "No vulnerable packages reported in four projects"
+                                      ]
+                  },
+                  {
+                      "exit_code":  0,
+                      "id":  "GATE-004",
+                      "required":  true,
+                      "name":  "coverage",
+                      "status":  "passed",
+                      "command":  "pwsh -NoProfile -ExecutionPolicy Bypass -File .spectro/tools/coverage-gate.ps1 -Project . -BaseBranch develop -MinLineCoverage 85 -MinBranchCoverage 60 -MinNewLineCoverage 90 -MinNewBranchCoverage 85",
+                      "evidence":  [
+                                       ".spectro/features/manual-order-customer-address/verification.md"
+                                   ],
+                      "diagnostics":  [
+                                          "90.85% line; 75.63% branch; 100% new line; 91.67% new branch; 456 passed in temporary clean Git copy"
+                                      ]
+                  }
+              ],
+    "result":  "passed",
+    "code_revision_note":  "Build and full tests ran on the workspace diff over this HEAD. Coverage ran on a temporary clean copy containing that same diff."
+}

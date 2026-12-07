@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "feature_id": "manual-order-customer-address",
+  "current_phase": "completed",
+  "status": "completed",
+  "phases": {
+    "clarify": {
+      "status": "completed"
+    },
+    "plan": {
+      "status": "completed"
+    },
+    "implement": {
+      "status": "completed"
+    },
+    "gates": {
+      "status": "completed",
+      "execution_id": "gate-20261206-manual-order-customer-address",
+      "report": ".spectro/features/manual-order-customer-address/gates.json"
+    },
+    "review": {
+      "status": "completed",
+      "report": ".spectro/features/manual-order-customer-address/review.md",
+      "review_id": "review-20261207-manual-order-customer-address-final"
+    },
+    "completed": {
+      "status": "completed",
+      "approved_by": "user",
+      "approved_at": "2026-12-07T01:20:52Z"
+    }
+  },
+  "attempts": {},
+  "invalidated_executions": {},
+  "last_failure": null,
+  "last_execution_id": "gate-20261206-manual-order-customer-address",
+  "updated_at": "2026-12-07T01:20:52Z"
+}
