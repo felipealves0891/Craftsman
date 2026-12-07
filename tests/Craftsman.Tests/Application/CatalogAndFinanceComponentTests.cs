@@ -609,6 +609,7 @@ public sealed class CatalogAndFinanceComponentTests
             [nameof(ManualOrderCreatePage.CustomerName)] = "Ana",
             [nameof(ManualOrderCreatePage.CustomerPhone)] = "11999990000",
             [nameof(ManualOrderCreatePage.CustomerEmail)] = "ana@example.test",
+            [nameof(ManualOrderCreatePage.CustomerAddress)] = "Rua <Flores> & Alameda",
             [nameof(ManualOrderCreatePage.DiscountDescription)] = "Cupom",
             [nameof(ManualOrderCreatePage.DiscountValue)] = "10,00",
             [nameof(ManualOrderCreatePage.DiscountIsPercent)] = true,
@@ -621,6 +622,9 @@ public sealed class CatalogAndFinanceComponentTests
         Assert.Contains("value=\"Manual\"", html);
         Assert.Contains("Ana", html);
         Assert.Contains("ana@example.test", html);
+        Assert.Contains("id=\"CustomerAddress\"", html);
+        Assert.Contains("name=\"CustomerAddress\"", html);
+        Assert.Contains("value=\"Rua &lt;Flores&gt; &amp; Alameda\"", html);
         Assert.Contains("Estampa azul", html);
         Assert.Contains("Caneca", html);
         Assert.Contains("25,00", html);

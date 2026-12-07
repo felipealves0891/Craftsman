@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Craftsman.App.Models;
 using Craftsman.App.Services;
 using Craftsman.Domain;
@@ -39,16 +38,18 @@ public sealed class ManualOrdersController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ManualOrderInputModel input, CancellationToken cancellationToken)
     {
-        using(var log = CreateLog(input))
+        AddCustomerAddressValidationError(input);
+        using(var log = CreateLog(new { Operation = "ManualOrder.Create" }))
         {
             var data = log.AddStep($"{nameof(ManualOrdersController)}.{nameof(Create)}");
             data["ModelState.IsValid"] = ModelState.IsValid;
 
             if (!ModelState.IsValid)
             {
-                data["ModelState.Errors"] = ModelState
+                data["ModelState.InvalidFields"] = ModelState
                     .Where(x => x.Value is not null && x.Value.Errors.Any())
-                    .ToDictionary(x => x.Key, x => x.Value);
+                    .Select(x => x.Key)
+                    .ToArray();
 
                 await PopulateFormOptionsAsync(cancellationToken);
                 return View(input);
@@ -77,7 +78,11 @@ public sealed class ManualOrdersController : Controller
         return new LogData(
             Request.Method,
             Request.Path,
-            Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString()),
+            Request.Query.ToDictionary(
+                x => x.Key,
+                x => string.Equals(x.Key, nameof(ManualOrderInputModel.CustomerAddress), StringComparison.OrdinalIgnoreCase)
+                    ? "[REDACTED]"
+                    : x.Value.ToString()),
             body,
             correlationId ?? Request.HttpContext.TraceIdentifier);
     }
@@ -101,6 +106,7 @@ public sealed class ManualOrdersController : Controller
     public async Task<IActionResult> Edit(Guid id, ManualOrderInputModel input, CancellationToken cancellationToken)
     {
         input.Id = id;
+        AddCustomerAddressValidationError(input);
 
         if (!ModelState.IsValid)
         {
@@ -202,5 +208,13 @@ public sealed class ManualOrdersController : Controller
         ViewBag.OrderSources = sources.Select(source => new SelectListItem(source, source)).ToList();
 
         ViewBag.Customers = await manualOrderService.ListCustomerOptionsAsync(cancellationToken);
+    }
+
+    private void AddCustomerAddressValidationError(ManualOrderInputModel input)
+    {
+        if (!string.IsNullOrWhiteSpace(input.CustomerAddress) && string.IsNullOrWhiteSpace(input.CustomerName))
+        {
+            ModelState.AddModelError(nameof(input.CustomerName), "Informe o nome do cliente para associar o endereço informado.");
+        }
     }
 }

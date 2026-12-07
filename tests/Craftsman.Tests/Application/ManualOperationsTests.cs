@@ -124,6 +124,82 @@ public sealed class ManualOperationsTests
     }
 
     [Fact]
+    public async Task Manual_order_address_is_saved_for_new_customer_and_loaded_for_edit()
+    {
+        await using var dbContext = CreateDbContext();
+        await SeedOrderSourceAsync(dbContext, "WhatsApp");
+        var service = CreateManualOrderService(dbContext);
+        var address = "Rua <Flores> & Alameda, 42";
+
+        var orderId = await CreateManualOrderAsync(service, new ManualOrderInputModel
+        {
+            Source = "WhatsApp",
+            Reference = "MAN-ADDRESS-001",
+            ShippingDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10),
+            CustomerName = "Ana Maria",
+            CustomerAddress = address,
+            Items = [new ManualOrderItemInputModel { Description = "Produto", Quantity = 1, UnitPriceAmount = 10 }]
+        });
+
+        var customer = Assert.Single(await new CustomerRepository(dbContext).ListAsync());
+        var editInput = await service.GetInputAsync(orderId);
+
+        Assert.Equal(address, customer.Address);
+        Assert.Equal(address, editInput?.CustomerAddress);
+    }
+
+    [Fact]
+    public async Task Manual_order_address_updates_existing_customer_and_blank_value_preserves_it()
+    {
+        await using var dbContext = CreateDbContext();
+        await SeedOrderSourceAsync(dbContext, "WhatsApp");
+        var service = CreateManualOrderService(dbContext);
+        var customers = new CustomerRepository(dbContext);
+        var original = new Customer(Guid.NewGuid(), "Ana Maria", address: "Rua Antiga, 10");
+        await customers.AddAsync(original);
+        await dbContext.SaveChangesAsync();
+
+        var createdOrderId = await CreateManualOrderAsync(service, new ManualOrderInputModel
+        {
+            Source = "WhatsApp",
+            Reference = "MAN-ADDRESS-UPDATE-001",
+            ShippingDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10),
+            CustomerName = "  ANA   MARIA ",
+            CustomerAddress = "Rua Nova, 20",
+            Items = [new ManualOrderItemInputModel { Description = "Produto", Quantity = 1, UnitPriceAmount = 10 }]
+        });
+
+        Assert.Equal("Rua Nova, 20", (await customers.GetByIdAsync(original.Id))?.Address);
+
+        var editInput = Assert.IsType<ManualOrderInputModel>(await service.GetInputAsync(createdOrderId));
+        editInput.CustomerAddress = "  ";
+        await service.UpdateAsync(createdOrderId, editInput);
+
+        Assert.Equal("Rua Nova, 20", (await customers.GetByIdAsync(original.Id))?.Address);
+    }
+
+    [Fact]
+    public async Task Manual_order_rejects_address_without_customer_name_before_persisting()
+    {
+        await using var dbContext = CreateDbContext();
+        await SeedOrderSourceAsync(dbContext, "WhatsApp");
+        var service = CreateManualOrderService(dbContext);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => CreateManualOrderAsync(service, new ManualOrderInputModel
+        {
+            Source = "WhatsApp",
+            Reference = "MAN-ADDRESS-INVALID-001",
+            ShippingDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10),
+            CustomerAddress = "Rua sem vínculo, 1",
+            Items = [new ManualOrderItemInputModel { Description = "Produto", Quantity = 1, UnitPriceAmount = 10 }]
+        }));
+
+        Assert.Contains("nome do cliente", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(await dbContext.Customers.ToListAsync());
+        Assert.Empty(await dbContext.Orders.ToListAsync());
+    }
+
+    [Fact]
     public async Task Manual_order_service_reuses_customer_by_normalized_name()
     {
         await using var dbContext = CreateDbContext();

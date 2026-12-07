@@ -29,6 +29,9 @@ public sealed class ManualOrderInputModel
     [Display(Name = "Email")]
     public string? CustomerEmail { get; set; }
 
+    [Display(Name = "Endereço")]
+    public string? CustomerAddress { get; set; }
+
     [Display(Name = "Descricao do desconto")]
     public string? DiscountDescription { get; set; }
 

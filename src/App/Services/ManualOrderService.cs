@@ -86,6 +86,7 @@ public sealed class ManualOrderService
             CustomerName = order.Customer?.Name,
             CustomerPhone = order.Customer?.Phone,
             CustomerEmail = order.Customer?.Email,
+            CustomerAddress = order.Customer?.Address,
             DiscountDescription = order.Discount?.Description,
             DiscountValue = order.Discount?.Amount.Amount ?? 0,
             Items = order.Items.Select(item => new ManualOrderItemInputModel
@@ -482,7 +483,8 @@ public sealed class ManualOrderService
     {
         var hasCustomerData = !string.IsNullOrWhiteSpace(input.CustomerName)
             || !string.IsNullOrWhiteSpace(input.CustomerPhone)
-            || !string.IsNullOrWhiteSpace(input.CustomerEmail);
+            || !string.IsNullOrWhiteSpace(input.CustomerEmail)
+            || !string.IsNullOrWhiteSpace(input.CustomerAddress);
 
         if (!hasCustomerData)
         {
@@ -491,7 +493,7 @@ public sealed class ManualOrderService
 
         if (string.IsNullOrWhiteSpace(input.CustomerName))
         {
-            throw new InvalidOperationException("Nome do cliente e obrigatorio quando telefone ou email forem informados.");
+            throw new InvalidOperationException("Informe o nome do cliente para associar os dados informados.");
         }
 
         if (customerRepository is null)
@@ -505,10 +507,20 @@ public sealed class ManualOrderService
         {
             existing.UpdateContact(input.CustomerName, input.CustomerPhone, input.CustomerEmail);
             await customerRepository.UpdateAsync(existing, cancellationToken);
+            if (!string.IsNullOrWhiteSpace(input.CustomerAddress))
+            {
+                await customerRepository.UpdateAddressAsync(existing.Id, input.CustomerAddress, cancellationToken);
+            }
+
             return existing;
         }
 
-        var customer = new Customer(Guid.NewGuid(), input.CustomerName, input.CustomerPhone, input.CustomerEmail);
+        var customer = new Customer(
+            Guid.NewGuid(),
+            input.CustomerName,
+            input.CustomerPhone,
+            input.CustomerEmail,
+            address: input.CustomerAddress);
         await customerRepository.AddAsync(customer, cancellationToken);
         return customer;
     }
