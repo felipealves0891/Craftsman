@@ -18,6 +18,40 @@ namespace Craftsman.Tests.Shipping;
 public sealed class ShippingAppServiceTests
 {
     [Fact]
+    public async Task Shipment_list_includes_customer_name_for_matching_order_and_null_when_missing()
+    {
+        await using var dbContext = CreateDbContext();
+        var orderRepository = new OrderRepository(dbContext);
+        var shipmentRepository = new ShipmentRepository(dbContext);
+        var customerRepository = new CustomerRepository(dbContext);
+        var customer = new Customer(Guid.NewGuid(), "Ana Maria");
+        var orderWithCustomer = new Order(
+            Guid.NewGuid(),
+            new OrderOrigin("Manual", "PED-CUSTOMER-001"),
+            [new OrderItem(Guid.NewGuid(), "ITEM-1", "Bolsa", 1, new Money(30, "BRL"))],
+            customer: customer);
+        var orderWithoutCustomer = new Order(
+            Guid.NewGuid(),
+            new OrderOrigin("Manual", "PED-CUSTOMER-002"),
+            [new OrderItem(Guid.NewGuid(), "ITEM-2", "Carteira", 1, new Money(20, "BRL"))]);
+        var shipmentWithCustomer = new Shipment(Guid.NewGuid(), orderWithCustomer.Id, "TRACK-1");
+        var shipmentWithoutCustomer = new Shipment(Guid.NewGuid(), orderWithoutCustomer.Id, "TRACK-2");
+
+        await customerRepository.AddAsync(customer);
+        await orderRepository.AddAsync(orderWithCustomer);
+        await orderRepository.AddAsync(orderWithoutCustomer);
+        await shipmentRepository.AddAsync(shipmentWithCustomer);
+        await shipmentRepository.AddAsync(shipmentWithoutCustomer);
+        await dbContext.SaveChangesAsync();
+        var service = CreateShippingAppService(dbContext);
+
+        var shipments = await service.ListAsync();
+
+        Assert.Equal("Ana Maria", Assert.Single(shipments, shipment => shipment.Id == shipmentWithCustomer.Id).CustomerName);
+        Assert.Null(Assert.Single(shipments, shipment => shipment.Id == shipmentWithoutCustomer.Id).CustomerName);
+    }
+
+    [Fact]
     public async Task Order_selection_returns_available_orders_with_items()
     {
         await using var dbContext = CreateDbContext();

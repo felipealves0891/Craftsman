@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "feature_id": "shipments-show-customer-name",
+  "execution_id": "gate-20261208T124033Z",
+  "project_root": "C:\\Users\\cfalv\\source\\repos\\dotnet\\Craftsman",
+  "code_revision": "174791401a7908f0e085d0f34be6a26a1ecfb063",
+  "config_hash": "sha256:b9a307e763df422657eaa0347cd6a0f308e455058d3d90ab1ba9dfb8ed2b7f77",
+  "artifact_hashes": {
+    "spec.md": "27c3b2a411d7b4cd4751fc0860ab017b09853c872ebb31475ddce7f25cc114e5",
+    "clarifications.md": "4d9d2b85670fee724be997fb8b595f6dd63ac8108ca1a1ec775e01d727ac190a",
+    "plan.md": "b2d67c66b8d230614bc6e0f4f982fdb78cc8f2893ba786461785f484dd218796",
+    "tasks.md": "340f5779733dd85c21cd1a3bec5f029f69eb2f9c327d2a6c90586182fe4d002e"
+  },
+  "started_at": "2026-12-08T12:40:33.420Z",
+  "duration_ms": 24556,
+  "gates": [
+    {
+      "id": "GATE-001",
+      "name": "build",
+      "required": true,
+      "status": "passed",
+      "command": "dotnet build --no-restore --warnaserror -v minimal",
+      "exit_code": 0,
+      "duration_ms": 7312,
+      "diagnostics": [],
+      "evidence": [
+        ".spectro/features/shipments-show-customer-name/outputs/gate-20261208T124033Z/evidence/01-build.log"
+      ],
+      "output_directory": ".spectro/features/shipments-show-customer-name/outputs/gate-20261208T124033Z/build",
+      "output_files": [],
+      "output_file_count": 0
+    },
+    {
+      "id": "GATE-002",
+      "name": "test",
+      "required": true,
+      "status": "passed",
+      "command": "dotnet test --no-restore --no-build",
+      "exit_code": 0,
+      "duration_ms": 7623,
+      "diagnostics": [],
+      "evidence": [
+        ".spectro/features/shipments-show-customer-name/outputs/gate-20261208T124033Z/evidence/02-test.log"
+      ],
+      "output_directory": ".spectro/features/shipments-show-customer-name/outputs/gate-20261208T124033Z/test",
+      "output_files": [],
+      "output_file_count": 0
+    },
+    {
+      "id": "GATE-003",
+      "name": "security",
+      "required": true,
+      "status": "passed",
+      "command": "dotnet list package --vulnerable",
+      "exit_code": 0,
+      "duration_ms": 8512,
+      "diagnostics": [],
+      "evidence": [
+        ".spectro/features/shipments-show-customer-name/outputs/gate-20261208T124033Z/evidence/03-security.log"
+      ],
+      "output_directory": ".spectro/features/shipments-show-customer-name/outputs/gate-20261208T124033Z/security",
+      "output_files": [],
+      "output_file_count": 0
+    },
+    {
+      "id": "GATE-004",
+      "name": "coverage",
+      "required": true,
+      "status": "failed",
+      "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File \".spectro/tools/coverage-gate.ps1\" -Project \".\" -BaseBranch \"develop\" -MinLineCoverage 85 -MinBranchCoverage 60 -MinNewLineCoverage 90 -MinNewBranchCoverage 85",
+      "exit_code": 1,
+      "duration_ms": 1048,
+      "diagnostics": [
+        "ERRO: Working tree possui altera��es tracked n�o commitadas. Commit antes de medir ou use -AllowDirtyTree (n�o recomendado).\r\nRESULTADO: false"
+      ],
+      "evidence": [
+        ".spectro/features/shipments-show-customer-name/outputs/gate-20261208T124033Z/evidence/04-coverage.log"
+      ],
+      "output_directory": ".spectro/features/shipments-show-customer-name/outputs/gate-20261208T124033Z/coverage",
+      "output_files": [],
+      "output_file_count": 0
+    }
+  ],
+  "result": "failed"
+}

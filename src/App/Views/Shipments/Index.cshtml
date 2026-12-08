@@ -14,7 +14,7 @@
     var shipments = Model
         .Select(shipment => new ShipmentsIndexPage.ShipmentRow(
             shipment.Id,
-            shipment.OrderId,
+            string.IsNullOrWhiteSpace(shipment.CustomerName) ? "-" : shipment.CustomerName,
             shipment.TrackingCode,
             shipment.TrackingCode?.StartsWith("http") ?? false,
             Craftsman.App.Presentation.EnumPresentation.Label(typeof(ShipmentStatus), shipment.Status),

@@ -200,15 +200,19 @@ public sealed class CatalogAndFinanceComponentTests
             [nameof(ShipmentsIndexPage.StatusOptions)] = new[] { new SelectOption("Delivered", "Entregue", true) },
             [nameof(ShipmentsIndexPage.Shipments)] = new[]
             {
-                new ShipmentsIndexPage.ShipmentRow(shipmentId, Guid.NewGuid(), "https://track.test/AB-123", true,
+                new ShipmentsIndexPage.ShipmentRow(shipmentId, "Ana Maria", "https://track.test/AB-123", true,
                     "Em trânsito", "in-transit", "15/06/2031"),
-                new ShipmentsIndexPage.ShipmentRow(Guid.NewGuid(), Guid.NewGuid(), "ZX-456", false,
+                new ShipmentsIndexPage.ShipmentRow(Guid.NewGuid(), "-", "ZX-456", false,
                     "Postado", "posted", "16/06/2031"),
-                new ShipmentsIndexPage.ShipmentRow(Guid.NewGuid(), Guid.NewGuid(), null, true,
+                new ShipmentsIndexPage.ShipmentRow(Guid.NewGuid(), "Outro Cliente", null, true,
                     "Sem rastreio", "pending", "17/06/2031")
             }
         });
 
+        Assert.Contains("<th>Cliente</th>", html);
+        Assert.DoesNotContain("<th>Pedido</th>", html);
+        Assert.Contains("Ana Maria", html);
+        Assert.Contains("<strong>-</strong>", html);
         Assert.Contains("Falha de", html);
         Assert.Contains("value=\"Delivered\"", html);
         Assert.Contains("https://track.test/AB-123", html);
@@ -216,6 +220,7 @@ public sealed class CatalogAndFinanceComponentTests
         Assert.Contains("ZX-456", html);
         Assert.Contains("value=\"Cancelled\"", html);
         Assert.Contains("value=\"csrf-shipments\"", html);
+        Assert.Contains($"name=\"id\" value=\"{shipmentId}\"", html);
 
         var empty = await RenderAsync<ShipmentsIndexPage>(new Dictionary<string, object?>());
         Assert.Contains("Nenhum envio encontrado", empty);
