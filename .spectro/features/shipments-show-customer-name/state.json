@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
   "feature_id": "shipments-show-customer-name",
-  "current_phase": "gates",
-  "status": "failed",
+  "current_phase": "review",
+  "status": "completed",
   "phases": {
     "gates": {
-      "status": "failed",
-      "execution_id": "gate-20261208T124033Z",
+      "status": "completed",
+      "execution_id": "gate-20261208T124532Z",
       "report": ".spectro/features/shipments-show-customer-name/gates.json"
     }
   },
   "attempts": {},
   "invalidated_executions": [],
   "last_failure": null,
-  "last_execution_id": "gate-20261208T124033Z",
-  "updated_at": "2026-12-08T12:40:57.980Z"
+  "last_execution_id": "gate-20261208T124532Z",
+  "updated_at": "2026-12-08T12:46:34.691Z"
 }
