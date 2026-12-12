@@ -23,7 +23,16 @@ public sealed class ProductsControllerTests
         await dbContext.SaveChangesAsync();
         var controller = CreateController(dbContext);
 
-        Assert.NotNull((await controller.Index(CancellationToken.None) as ViewResult)?.Model);
+        var productList = Assert.IsType<ViewResult>(await controller.Index(cancellationToken: CancellationToken.None));
+        var defaultList = Assert.IsType<ProductListPageViewModel>(productList.Model);
+        Assert.Equal(10, defaultList.PageSize);
+        Assert.Equal(1, defaultList.Page);
+        var filteredList = Assert.IsType<ViewResult>(await controller.Index("Can", "Active", 99, 25, CancellationToken.None));
+        var filteredModel = Assert.IsType<ProductListPageViewModel>(filteredList.Model);
+        Assert.Equal("Can", filteredModel.NameFilter);
+        Assert.Equal("Active", filteredModel.StatusFilter);
+        Assert.Equal(1, filteredModel.Page);
+        Assert.Equal(25, filteredModel.PageSize);
         Assert.IsType<ViewResult>(controller.Create());
         Assert.IsType<NotFoundResult>(await controller.Edit(Guid.NewGuid(), CancellationToken.None));
         Assert.IsType<ViewResult>(await controller.Edit(product.Id, CancellationToken.None));

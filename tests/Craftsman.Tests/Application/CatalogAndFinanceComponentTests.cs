@@ -147,6 +147,24 @@ public sealed class CatalogAndFinanceComponentTests
         Assert.Contains("3 item(ns)", products);
         Assert.Contains("/Products/BillOfMaterials/" + productId, products);
         Assert.Contains("/Products/Edit/" + productId, products);
+
+        var paginatedProducts = await RenderAsync<ProductsIndexPage>(new Dictionary<string, object?>
+        {
+            [nameof(ProductsIndexPage.Products)] = new[]
+            {
+                new ProductsIndexPage.ProductRow(productId, "Caneca & Cia", "Ativo", "active", 2, "R$ 20,00", 3)
+            },
+            [nameof(ProductsIndexPage.NameFilter)] = "Caneca & Cia",
+            [nameof(ProductsIndexPage.StatusFilter)] = "Active",
+            [nameof(ProductsIndexPage.Page)] = 2,
+            [nameof(ProductsIndexPage.PageSize)] = 5,
+            [nameof(ProductsIndexPage.TotalCount)] = 6,
+            [nameof(ProductsIndexPage.TotalPages)] = 2
+        });
+        Assert.Contains("name=Caneca%20%26%20Cia&amp;status=Active&amp;page=1&amp;pageSize=5", paginatedProducts);
+        Assert.Contains("Exibindo 6–6 de 6 produtos", paginatedProducts);
+        Assert.Contains("disabled", paginatedProducts);
+        Assert.Contains("value=\"5\" selected", paginatedProducts);
     }
 
     [Fact]
