@@ -9,6 +9,9 @@ namespace Craftsman.App.Services;
 
 public sealed class ProductCatalogAppService
 {
+    private static readonly int[] ProductPageSizes = [5, 10, 25, 50, 100];
+    private const int DefaultProductPageSize = 10;
+
     private readonly ILogger<ProductCatalogAppService> logger;
     private readonly IProductMappingRepository productMappingRepository;
     private readonly ProductMappingService productMappingService;
@@ -47,6 +50,58 @@ public sealed class ProductCatalogAppService
             .ToList()
             .AsReadOnly();
     }
+
+    public async Task<ProductListPageViewModel> ListProductsPageAsync(
+        string? nameFilter,
+        string? statusFilter,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        var normalizedPageSize = ProductPageSizes.Contains(pageSize) ? pageSize : DefaultProductPageSize;
+        var normalizedNameFilter = string.IsNullOrWhiteSpace(nameFilter) ? null : nameFilter.Trim();
+        var normalizedStatusFilter = NormalizeProductStatusFilter(statusFilter);
+        var products = await ListProductsAsync(cancellationToken);
+
+        var filteredProducts = products
+            .Where(product => normalizedNameFilter is null
+                || product.Name.Contains(normalizedNameFilter, StringComparison.OrdinalIgnoreCase))
+            .Where(product => normalizedStatusFilter.Length == 0
+                || string.Equals(product.Status, normalizedStatusFilter, StringComparison.Ordinal))
+            .OrderBy(product => product.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(product => product.Id)
+            .ToList();
+
+        var totalCount = filteredProducts.Count;
+        var totalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)normalizedPageSize);
+        var normalizedPage = totalPages == 0
+            ? 1
+            : Math.Clamp(page, 1, totalPages);
+        var pageProducts = filteredProducts
+            .Skip((normalizedPage - 1) * normalizedPageSize)
+            .Take(normalizedPageSize)
+            .ToList()
+            .AsReadOnly();
+
+        return new ProductListPageViewModel(
+            pageProducts,
+            normalizedNameFilter,
+            normalizedStatusFilter,
+            normalizedPage,
+            normalizedPageSize,
+            totalCount,
+            totalPages);
+    }
+
+    private static string NormalizeProductStatusFilter(string? statusFilter) =>
+        statusFilter?.Trim() switch
+        {
+            var status when string.Equals(status, ProductStatus.Active.ToString(), StringComparison.OrdinalIgnoreCase)
+                => ProductStatus.Active.ToString(),
+            var status when string.Equals(status, ProductStatus.Inactive.ToString(), StringComparison.OrdinalIgnoreCase)
+                => ProductStatus.Inactive.ToString(),
+            _ => string.Empty
+        };
 
     public async Task<ProductInputModel?> GetProductInputAsync(Guid id, CancellationToken cancellationToken = default)
     {

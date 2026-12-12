@@ -30,6 +30,73 @@ public sealed class ProductCatalogAppServiceTests
     }
 
     [Fact]
+    public async Task Product_list_page_filters_partial_name_case_insensitively_and_status()
+    {
+        await using var dbContext = CreateDbContext();
+        var repository = new ProductRepository(dbContext);
+        await repository.AddAsync(new Product(Guid.NewGuid(), "Caneca", ProductStatus.Active));
+        await repository.AddAsync(new Product(Guid.NewGuid(), "Canetão", ProductStatus.Active));
+        await repository.AddAsync(new Product(Guid.NewGuid(), "Café", ProductStatus.Inactive));
+        await repository.AddAsync(new Product(Guid.NewGuid(), "Cafe", ProductStatus.Inactive));
+        await dbContext.SaveChangesAsync();
+        var service = CreateService(dbContext);
+
+        var activeProducts = await service.ListProductsPageAsync("CAN", "active", 1, 10);
+        var unaccentedNameMatch = await service.ListProductsPageAsync("cafe", "Inactive", 1, 10);
+        var allStatuses = await service.ListProductsPageAsync("", "invalid", 1, 10);
+
+        Assert.Equal(["Caneca", "Canetão"], activeProducts.Products.Select(product => product.Name));
+        Assert.Equal("Active", activeProducts.StatusFilter);
+        Assert.Equal(["Cafe"], unaccentedNameMatch.Products.Select(product => product.Name));
+        Assert.Equal(string.Empty, allStatuses.StatusFilter);
+        Assert.Equal(4, allStatuses.TotalCount);
+    }
+
+    [Fact]
+    public async Task Product_list_page_uses_allowed_sizes_and_clamps_page_to_available_results()
+    {
+        await using var dbContext = CreateDbContext();
+        var repository = new ProductRepository(dbContext);
+        for (var index = 1; index <= 12; index++)
+        {
+            await repository.AddAsync(new Product(Guid.NewGuid(), $"Item {index:00}"));
+        }
+
+        await dbContext.SaveChangesAsync();
+        var service = CreateService(dbContext);
+
+        var lastPage = await service.ListProductsPageAsync(null, null, 3, 5);
+        var clampedPage = await service.ListProductsPageAsync(null, null, 99, 5);
+        var defaultSize = await service.ListProductsPageAsync(null, null, 99, 7);
+        var emptyResult = await service.ListProductsPageAsync("ausente", null, 5, 25);
+
+        Assert.Equal(3, lastPage.Page);
+        Assert.Equal(2, lastPage.Products.Count);
+        Assert.Equal(3, clampedPage.Page);
+        Assert.Equal(10, defaultSize.PageSize);
+        Assert.Equal(2, defaultSize.Page);
+        Assert.Equal(1, emptyResult.Page);
+        Assert.Equal(0, emptyResult.TotalPages);
+        Assert.Empty(emptyResult.Products);
+    }
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(10)]
+    [InlineData(25)]
+    [InlineData(50)]
+    [InlineData(100)]
+    public async Task Product_list_page_accepts_each_configured_page_size(int pageSize)
+    {
+        await using var dbContext = CreateDbContext();
+        var service = CreateService(dbContext);
+
+        var result = await service.ListProductsPageAsync(null, null, 1, pageSize);
+
+        Assert.Equal(pageSize, result.PageSize);
+    }
+
+    [Fact]
     public async Task Save_product_creates_and_updates_with_active_or_inactive_status()
     {
         await using var dbContext = CreateDbContext();
