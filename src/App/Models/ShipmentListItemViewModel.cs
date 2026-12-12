@@ -5,6 +5,7 @@ namespace Craftsman.App.Models;
 public sealed record ShipmentListItemViewModel(
     Guid Id,
     Guid OrderId,
+    string? CustomerName,
     string? TrackingCode,
     string Status,
     DateTimeOffset CreatedAt,

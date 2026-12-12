@@ -21,8 +21,15 @@ public sealed class ShippingAppService
     public async Task<IReadOnlyCollection<ShipmentListItemViewModel>> ListAsync(ShipmentStatus? status = null, CancellationToken cancellationToken = default)
     {
         var shipments = await shipmentRepository.ListAsync(status, cancellationToken);
+        var customerNamesByOrderId = (await orderQueryService.ListAsync(cancellationToken))
+            .ToDictionary(order => order.Id, order => order.CustomerName);
 
-        return shipments.Select(ToViewModel).ToList().AsReadOnly();
+        return shipments
+            .Select(shipment => ToListItemViewModel(
+                shipment,
+                customerNamesByOrderId.GetValueOrDefault(shipment.OrderId)))
+            .ToList()
+            .AsReadOnly();
     }
 
     public async Task<CreateShipmentInputModel> BuildCreateModelAsync(Guid? orderId = null, CreateShipmentInputModel? input = null, CancellationToken cancellationToken = default)
@@ -61,9 +68,15 @@ public sealed class ShippingAppService
 
     public static ShipmentListItemViewModel ToViewModel(Shipment shipment)
     {
+        return ToListItemViewModel(shipment, null);
+    }
+
+    private static ShipmentListItemViewModel ToListItemViewModel(Shipment shipment, string? customerName)
+    {
         return new ShipmentListItemViewModel(
             shipment.Id,
             shipment.OrderId,
+            customerName,
             shipment.TrackingCode,
             shipment.Status.ToString(),
             shipment.CreatedAt,

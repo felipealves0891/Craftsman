@@ -76,6 +76,8 @@ public sealed class SharedInterfaceViewTests
         Assert.Contains("new OrdersIndexPage.OrderRow", ordersView);
         Assert.Contains("new ProductionIndexPage.CalendarDay", productionView);
         Assert.Contains("new ShipmentsIndexPage.ShipmentRow", shipmentsView);
+        Assert.Contains("shipment.CustomerName", shipmentsView);
+        Assert.Contains("string.IsNullOrWhiteSpace(shipment.CustomerName)", shipmentsView);
     }
 
     [Fact]
