@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "feature_id": "000-paginate-filter-products",
+  "execution_id": "gate-20261212T202758Z",
+  "project_root": "C:\\Users\\cfalv\\source\\repos\\dotnet\\Craftsman",
+  "code_revision": "fcfb3ecf60405ed1c7901c3f562a663194c473b4",
+  "config_hash": "sha256:b9a307e763df422657eaa0347cd6a0f308e455058d3d90ab1ba9dfb8ed2b7f77",
+  "artifact_hashes": {
+    "spec.md": "e7b6826436d4af65515ae6fa9ec1b3076a5dc00c13102b2667cd1f18972afeeb",
+    "clarifications.md": "b68c02c0ae1c8fb4b2f70b717d22bdb32fb5de6c84e23047f76c9834916b3ad5",
+    "plan.md": "be226fc801fa36c3490d5dd597204e74a0d0206aa31bc51ae5c198a0b7efee18",
+    "tasks.md": "235ee838dd34006ef922dba3f7c7f427a5d3b6ad0d708f45f5374f843db561ac"
+  },
+  "started_at": "2026-12-12T20:27:58.442Z",
+  "duration_ms": 71279,
+  "gates": [
+    {
+      "id": "GATE-001",
+      "name": "build",
+      "required": true,
+      "status": "passed",
+      "command": "dotnet build --no-restore --warnaserror -v minimal",
+      "exit_code": 0,
+      "duration_ms": 9268,
+      "diagnostics": [],
+      "evidence": [
+        ".spectro/features/000-paginate-filter-products/outputs/gate-20261212T202758Z/evidence/01-build.log"
+      ],
+      "output_directory": ".spectro/features/000-paginate-filter-products/outputs/gate-20261212T202758Z/build",
+      "output_files": [],
+      "output_file_count": 0
+    },
+    {
+      "id": "GATE-002",
+      "name": "test",
+      "required": true,
+      "status": "passed",
+      "command": "dotnet test --no-restore --no-build",
+      "exit_code": 0,
+      "duration_ms": 12051,
+      "diagnostics": [],
+      "evidence": [
+        ".spectro/features/000-paginate-filter-products/outputs/gate-20261212T202758Z/evidence/02-test.log"
+      ],
+      "output_directory": ".spectro/features/000-paginate-filter-products/outputs/gate-20261212T202758Z/test",
+      "output_files": [],
+      "output_file_count": 0
+    },
+    {
+      "id": "GATE-003",
+      "name": "security",
+      "required": true,
+      "status": "passed",
+      "command": "dotnet list package --vulnerable",
+      "exit_code": 0,
+      "duration_ms": 5279,
+      "diagnostics": [],
+      "evidence": [
+        ".spectro/features/000-paginate-filter-products/outputs/gate-20261212T202758Z/evidence/03-security.log"
+      ],
+      "output_directory": ".spectro/features/000-paginate-filter-products/outputs/gate-20261212T202758Z/security",
+      "output_files": [],
+      "output_file_count": 0
+    },
+    {
+      "id": "GATE-004",
+      "name": "coverage",
+      "required": true,
+      "status": "passed",
+      "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File \".spectro/tools/coverage-gate.ps1\" -Project \".\" -BaseBranch \"develop\" -MinLineCoverage 85 -MinBranchCoverage 60 -MinNewLineCoverage 90 -MinNewBranchCoverage 85",
+      "exit_code": 0,
+      "duration_ms": 44539,
+      "diagnostics": [],
+      "evidence": [
+        ".spectro/features/000-paginate-filter-products/outputs/gate-20261212T202758Z/evidence/04-coverage.log"
+      ],
+      "output_directory": ".spectro/features/000-paginate-filter-products/outputs/gate-20261212T202758Z/coverage",
+      "output_files": [],
+      "output_file_count": 0
+    }
+  ],
+  "result": "passed"
+}
