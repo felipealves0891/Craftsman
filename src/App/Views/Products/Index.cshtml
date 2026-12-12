@@ -1,8 +1,8 @@
-@model IReadOnlyCollection<Craftsman.App.Models.ProductListItemViewModel>
+@model Craftsman.App.Models.ProductListPageViewModel
 
 @{
     ViewData["Title"] = "Produtos";
-    var products = Model
+    var products = Model.Products
         .Select(product => new ProductsIndexPage.ProductRow(
             product.Id,
             product.Name,
@@ -14,4 +14,11 @@
         .ToArray();
 }
 
-<component type="typeof(ProductsIndexPage)" render-mode="Static" param-Products="@products" />
+<component type="typeof(ProductsIndexPage)" render-mode="Static"
+           param-Products="@products"
+           param-NameFilter="@Model.NameFilter"
+           param-StatusFilter="@Model.StatusFilter"
+           param-Page="@Model.Page"
+           param-PageSize="@Model.PageSize"
+           param-TotalCount="@Model.TotalCount"
+           param-TotalPages="@Model.TotalPages" />

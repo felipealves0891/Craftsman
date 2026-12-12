@@ -17,9 +17,19 @@ public sealed class ProductsController : Controller
         this.productCatalogAppService = productCatalogAppService;
     }
 
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(
+        string? name = null,
+        string? status = null,
+        int page = 1,
+        int pageSize = 10,
+        CancellationToken cancellationToken = default)
     {
-        var products = await productCatalogAppService.ListProductsAsync(cancellationToken);
+        var products = await productCatalogAppService.ListProductsPageAsync(
+            name,
+            status,
+            page,
+            pageSize,
+            cancellationToken);
         return View(products);
     }
 

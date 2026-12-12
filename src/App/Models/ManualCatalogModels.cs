@@ -13,6 +13,15 @@ public sealed record ProductListItemViewModel(
     decimal HourlyRate,
     int BillOfMaterialsItems);
 
+public sealed record ProductListPageViewModel(
+    IReadOnlyCollection<ProductListItemViewModel> Products,
+    string? NameFilter,
+    string StatusFilter,
+    int Page,
+    int PageSize,
+    int TotalCount,
+    int TotalPages);
+
 [ExcludeFromCodeCoverage]
 public sealed record ProductOptionViewModel(Guid Id, string Name);
 

@@ -12,6 +12,41 @@
 </section>
 
 <div class="table-panel">
+    <form method="get" action="/Products" class="row align-items-end mb-3" aria-label="Filtros de produtos">
+        <input type="hidden" name="page" value="@Page" />
+        <div class="col-md-5 form-group">
+            <label for="product-name-filter">Nome</label>
+            <input id="product-name-filter" name="name" value="@NameFilter" class="form-control" />
+        </div>
+        <div class="col-md-3 form-group">
+            <label for="product-status-filter">Status</label>
+            <select id="product-status-filter" name="status" class="form-control">
+                <option value="" selected="@(StatusFilter.Length == 0)">Todos</option>
+                <option value="Active" selected="@(StatusFilter == "Active")">Ativo</option>
+                <option value="Inactive" selected="@(StatusFilter == "Inactive")">Inativo</option>
+            </select>
+        </div>
+        <div class="col-md-2 form-group">
+            <label for="product-page-size">Itens por página</label>
+            <select id="product-page-size" name="pageSize" class="form-control">
+                @foreach (var pageSizeOption in PageSizeOptions)
+                {
+                    <option value="@pageSizeOption" selected="@(PageSize == pageSizeOption)">@pageSizeOption</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 form-group">
+            <button type="submit" class="btn btn-primary">Aplicar</button>
+        </div>
+    </form>
+
+    @if (TotalCount > 0)
+    {
+        var firstItem = ((Page - 1) * PageSize) + 1;
+        var lastItem = Math.Min(Page * PageSize, TotalCount);
+        <p class="text-muted" aria-live="polite">Exibindo @firstItem–@lastItem de @TotalCount produtos</p>
+    }
+
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead>
@@ -30,8 +65,16 @@
                     <tr>
                         <td colspan="6">
                             <div class="empty-state">
-                                <strong>Nenhum produto cadastrado</strong>
-                                <span>Crie um produto para montar ficha tecnica e vincular itens importados.</span>
+                                @if (HasActiveFilters)
+                                {
+                                    <strong>Nenhum produto encontrado</strong>
+                                    <span>Altere os filtros para ver outros produtos.</span>
+                                }
+                                else
+                                {
+                                    <strong>Nenhum produto cadastrado</strong>
+                                    <span>Crie um produto para montar ficha tecnica e vincular itens importados.</span>
+                                }
                             </div>
                         </td>
                     </tr>
@@ -58,11 +101,58 @@
             </tbody>
         </table>
     </div>
+
+    <nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Paginação de produtos">
+        @if (Page <= 1 || TotalPages == 0)
+        {
+            <span class="btn btn-outline-secondary disabled" aria-disabled="true">Anterior</span>
+        }
+        else
+        {
+            <a class="btn btn-outline-secondary" href="@PageUrl(Page - 1)">Anterior</a>
+        }
+
+        <span>Página @Page de @(Math.Max(TotalPages, 1))</span>
+
+        @if (Page >= TotalPages || TotalPages == 0)
+        {
+            <span class="btn btn-outline-secondary disabled" aria-disabled="true">Próxima</span>
+        }
+        else
+        {
+            <a class="btn btn-outline-secondary" href="@PageUrl(Page + 1)">Próxima</a>
+        }
+    </nav>
 </div>
 
 @code {
+    private static readonly int[] PageSizeOptions = [5, 10, 25, 50, 100];
+
     [Parameter]
     public IReadOnlyCollection<ProductRow> Products { get; set; } = [];
+
+    [Parameter]
+    public string? NameFilter { get; set; }
+
+    [Parameter]
+    public string StatusFilter { get; set; } = string.Empty;
+
+    [Parameter]
+    public int Page { get; set; } = 1;
+
+    [Parameter]
+    public int PageSize { get; set; } = 10;
+
+    [Parameter]
+    public int TotalCount { get; set; }
+
+    [Parameter]
+    public int TotalPages { get; set; }
+
+    private bool HasActiveFilters => !string.IsNullOrWhiteSpace(NameFilter) || StatusFilter.Length > 0;
+
+    private string PageUrl(int targetPage) =>
+        $"/Products?name={Uri.EscapeDataString(NameFilter ?? string.Empty)}&status={Uri.EscapeDataString(StatusFilter)}&page={targetPage}&pageSize={PageSize}";
 
     [ExcludeFromCodeCoverage]
     public sealed record ProductRow(
