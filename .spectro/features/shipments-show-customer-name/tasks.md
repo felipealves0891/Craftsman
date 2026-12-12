@@ -16,5 +16,18 @@
 
 - `TASK-001`: completed
 - `TASK-002`: completed
+- `TASK-REV-001`: pending (`FINDING-001`)
 - Bloqueadas: nenhuma
 - Validação: `dotnet test Craftsman.slnx --no-restore` — aprovado, 457 testes.
+
+## TASK-REV-001 - Remediate FINDING-001
+
+- **Status:** pending
+- **Finding:** FINDING-001
+- **Severity:** High
+- **Return stage:** implement
+- **Description:** Increase coverage of the newly changed ShippingAppService mapper lines (69-72) to meet the configured 90% new-line threshold; add a focused test for ToViewModel and rerun coverage against the pre-feature base revision.
+- **Dependencies:** none
+- **Completion criteria:** Finding is resolved and relevant gates/review evidence are renewed.
+- **Expected tests:** Add or update behavior-focused coverage as required.
+
