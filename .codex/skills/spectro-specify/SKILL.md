@@ -23,7 +23,7 @@ Use this skill when a feature, bug, or behavior change needs to become a tracked
 3. Write stable identifiers for functional requirements (`FR-###`), non-functional requirements (`NFR-###`), and constraints (`CON-###`).
 4. Give every functional requirement at least one observable acceptance criterion (`AC-###`), preferably using Given/When/Then.
 5. Record unknowns, conflicts, assumptions, included scope, and excluded scope.
-6. Create or update `.spectro/features/<feature-id>/spec.md` using `.spectro/templates/specification.md` when available.
+6. Create or update `.spectro/features/{<feature-id>-<feature-name>}/spec.md`, where `<feature-id>` is a unique identifier and `<feature-name>` is a descriptive name, and must be three numeric characters sequentially from `000`, using `.spectro/templates/specification.md` when available.
 
 ## Rules
 

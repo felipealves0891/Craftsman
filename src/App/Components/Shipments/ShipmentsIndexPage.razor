@@ -36,7 +36,7 @@
         <table class="table table-hover align-middle">
             <thead>
                 <tr>
-                    <th>Pedido</th>
+                    <th>Cliente</th>
                     <th>Rastreio</th>
                     <th>Status</th>
                     <th>Criado em</th>
@@ -60,7 +60,7 @@
                     @foreach (var shipment in Shipments)
                     {
                         <tr>
-                            <td><strong>@shipment.OrderId</strong></td>
+                            <td><strong>@shipment.CustomerName</strong></td>
                             <td>
                                 @if(shipment.isLink)
                                 {
@@ -101,5 +101,5 @@
     [Parameter] public string? ErrorMessage { get; set; }
 
     [ExcludeFromCodeCoverage]
-    public sealed record ShipmentRow(Guid Id, Guid OrderId, string? TrackingCode, bool isLink, string StatusLabel, string StatusCss, string CreatedAt);
+    public sealed record ShipmentRow(Guid Id, string CustomerName, string? TrackingCode, bool isLink, string StatusLabel, string StatusCss, string CreatedAt);
 }
