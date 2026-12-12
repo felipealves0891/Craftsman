@@ -11,40 +11,40 @@
     </div>
 </section>
 
-<div class="table-panel">
-    <form method="get" action="/Products" class="row align-items-end mb-3" aria-label="Filtros de produtos">
-        <input type="hidden" name="page" value="@Page" />
-        <div class="col-md-5 form-group">
-            <label for="product-name-filter">Nome</label>
-            <input id="product-name-filter" name="name" value="@NameFilter" class="form-control" />
-        </div>
-        <div class="col-md-3 form-group">
-            <label for="product-status-filter">Status</label>
-            <select id="product-status-filter" name="status" class="form-control">
-                <option value="" selected="@(StatusFilter.Length == 0)">Todos</option>
-                <option value="Active" selected="@(StatusFilter == "Active")">Ativo</option>
-                <option value="Inactive" selected="@(StatusFilter == "Inactive")">Inativo</option>
-            </select>
-        </div>
-        <div class="col-md-2 form-group">
-            <label for="product-page-size">Itens por página</label>
-            <select id="product-page-size" name="pageSize" class="form-control">
-                @foreach (var pageSizeOption in PageSizeOptions)
-                {
-                    <option value="@pageSizeOption" selected="@(PageSize == pageSizeOption)">@pageSizeOption</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-2 form-group">
-            <button type="submit" class="btn btn-primary">Aplicar</button>
-        </div>
-    </form>
+<form method="get" action="/Products" class="filter-panel product-filter-panel" aria-label="Filtros de produtos">
+    <input type="hidden" name="page" value="@Page" />
+    <div class="form-group">
+        <label for="product-name-filter" class="form-label">Nome</label>
+        <input id="product-name-filter" name="name" value="@NameFilter" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label for="product-status-filter" class="form-label">Status</label>
+        <select id="product-status-filter" name="status" class="form-control">
+            <option value="" selected="@(StatusFilter.Length == 0)">Todos</option>
+            <option value="Active" selected="@(StatusFilter == "Active")">Ativo</option>
+            <option value="Inactive" selected="@(StatusFilter == "Inactive")">Inativo</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="product-page-size" class="form-label">Itens por página</label>
+        <select id="product-page-size" name="pageSize" class="form-control">
+            @foreach (var pageSizeOption in PageSizeOptions)
+            {
+                <option value="@pageSizeOption" selected="@(PageSize == pageSizeOption)">@pageSizeOption</option>
+            }
+        </select>
+    </div>
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-secondary">Aplicar</button>
+    </div>
+</form>
 
+<div class="table-panel">
     @if (TotalCount > 0)
     {
         var firstItem = ((Page - 1) * PageSize) + 1;
         var lastItem = Math.Min(Page * PageSize, TotalCount);
-        <p class="text-muted" aria-live="polite">Exibindo @firstItem–@lastItem de @TotalCount produtos</p>
+        <p class="text-muted product-list-summary" aria-live="polite">Exibindo @firstItem–@lastItem de @TotalCount produtos</p>
     }
 
     <div class="table-responsive">
